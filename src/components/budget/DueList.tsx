@@ -31,8 +31,7 @@ export function DueList({
       {dues.length === 0 && <p className="mt-2">Nothing is due.</p>}
       {groups.map((g) => {
         const items = bills.filter((b) => b.when === g.when);
-        // Only what falls in this group, so a dated deposit doesn't pull its whole bill forward.
-        const total = dues.filter((d) => d.when === g.when).reduce((t, d) => t + d.amount, 0);
+        const total = items.reduce((t, b) => t + b.amount, 0);
         if (!items.length) return null;
         return (
           <div key={g.when} className="mt-5">
