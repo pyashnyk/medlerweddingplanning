@@ -32,8 +32,8 @@ export function SeatingPanel({
   const byId = new Map(guests.map((g) => [g.id, g]));
 
   return (
-    <section className="border border-gold/60 bg-white p-4" aria-label="Seating">
-      <h2 className="font-display text-2xl font-medium text-emerald">Seating</h2>
+    <section className="rounded-xl border border-gold/60 bg-white p-4" aria-label="Seating">
+      <h2 className="font-display text-2xl font-bold text-emerald">Seating</h2>
       <dl className="mt-1 grid grid-cols-2 gap-x-6 text-sm">
         {[
           ["Tables", sum.tables],

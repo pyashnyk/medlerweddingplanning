@@ -9,7 +9,7 @@ export function AddGuest({ households, onDone }: { households: Household[]; onDo
   const [busy, start] = useTransition();
   return (
     <form
-      className="mt-4 grid gap-4 border border-gold/60 bg-white p-5 sm:grid-cols-2"
+      className="mt-4 grid gap-4 rounded-xl border border-gold/60 bg-white p-5 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);

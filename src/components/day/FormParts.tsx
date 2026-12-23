@@ -54,7 +54,7 @@ export function FormShell({
   const [removing, setRemoving] = useState(false);
   return (
     <form
-      className="grid gap-4 border border-gold bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid gap-4 rounded-xl border border-gold bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();

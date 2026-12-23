@@ -46,7 +46,7 @@ export function Compare({
       <Link href="/venue" className="text-sm font-semibold text-emerald underline underline-offset-4">
         All layouts
       </Link>
-      <h1 className="font-display text-4xl font-medium text-emerald">Compare layouts</h1>
+      <h1 className="font-display text-4xl font-bold text-emerald">Compare layouts</h1>
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         {pair.map((l, n) => (
           <div key={n} className="min-w-0">
@@ -99,7 +99,7 @@ export function Compare({
           ))}
         </tbody>
       </table>
-      <h2 className="mt-8 font-display text-2xl font-medium">Guests at different tables</h2>
+      <h2 className="mt-8 font-display text-2xl font-bold">Guests at different tables</h2>
       {moved.length === 0 ? (
         <p className="mt-1">Everyone is at the same table in both.</p>
       ) : (

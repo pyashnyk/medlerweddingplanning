@@ -33,7 +33,7 @@ export function VenueHome({
     <fieldset disabled={!ready} className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-4xl font-medium text-emerald">Venue layouts</h1>
+          <h1 className="font-display text-4xl font-bold text-emerald">Venue layouts</h1>
           <p className="text-ink-soft">
             {attending} attending, {guests.length} invited
           </p>
@@ -52,7 +52,7 @@ export function VenueHome({
 
       {adding && (
         <form
-          className="mt-4 grid gap-4 border border-gold/60 bg-white p-4 sm:grid-cols-3"
+          className="mt-4 grid gap-4 rounded-xl border border-gold/60 bg-white p-4 sm:grid-cols-3"
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
@@ -112,12 +112,12 @@ export function VenueHome({
         {layouts.map((l) => {
           const s = stats(l.plan, guests);
           return (
-            <li key={l.id} className="min-w-0 border border-gold/60 bg-white">
+            <li key={l.id} className="min-w-0 overflow-hidden rounded-xl border border-gold/60 bg-white">
               <Link href={`/venue/${l.id}`} aria-label={`Open ${l.name}`} className="block bg-cream p-2">
                 <RoomPlan plan={l.plan} room={l.room} size={rooms[l.room]} guests={byId} title={`${l.name} preview`} />
               </Link>
               <div className="p-4">
-                <h2 className="font-display text-2xl font-medium">
+                <h2 className="font-display text-2xl font-bold">
                   <Link href={`/venue/${l.id}`}>{l.name}</Link>
                 </h2>
                 <p className="text-sm text-ink-soft">
@@ -137,7 +137,7 @@ export function VenueHome({
       </ul>
 
       <section className="mt-12" aria-label="Room sizes">
-        <h2 className="font-display text-3xl font-medium text-emerald">Room sizes</h2>
+        <h2 className="sprig font-display text-3xl font-bold text-emerald">Room sizes</h2>
         <p className="mt-1 max-w-2xl">
           Walls, doors and bars stretch to fit the size you enter. Tables keep their real size, so check each layout
           afterwards.
@@ -220,7 +220,7 @@ function RoomForm({ room, size }: { room: RoomName; size: RoomSize }) {
   const [busy, start] = useTransition();
   return (
     <form
-      className="border border-gold/60 bg-white p-4"
+      className="rounded-xl border border-gold/60 bg-white p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);

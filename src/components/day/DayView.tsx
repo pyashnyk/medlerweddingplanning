@@ -50,7 +50,7 @@ export function DayView({ day, timeZone, loadedAt }: { day: Ready; timeZone: str
 
   return (
     <div className="mx-auto min-h-dvh max-w-xl pb-24">
-      <header className="bg-emerald px-4 pb-5 pt-4 text-white">
+      <header className="border-b-2 border-gold bg-emerald px-4 pb-5 pt-4 text-white">
         <div className="flex items-center justify-between gap-3 text-sm">
           <span>{day.info.date && formatDay(day.info.date)}</span>
           <a href="/wedding-day" className="flex min-h-10 items-center underline underline-offset-4">
@@ -60,7 +60,7 @@ export function DayView({ day, timeZone, loadedAt }: { day: Ready; timeZone: str
         {live ? (
           <>
             <p className="mt-2 text-gold-light">Now, {formatTime(at!.minutes)}</p>
-            <p className="font-display text-4xl font-medium leading-tight" data-testid="now">
+            <p className="font-display text-4xl font-bold leading-tight" data-testid="now">
               {live.now?.title ?? "Nothing scheduled"}
             </p>
             {live.now && <p className="mt-1">{[live.now.location, live.now.person].filter(Boolean).join(" · ")}</p>}
@@ -73,7 +73,7 @@ export function DayView({ day, timeZone, loadedAt }: { day: Ready; timeZone: str
             )}
           </>
         ) : (
-          <p className="mt-2 font-display text-4xl font-medium leading-tight">
+          <p className="mt-2 font-display text-4xl font-bold leading-tight">
             {!at || !day.info.date
               ? "Wedding day"
               : at.daysLeft > 0
@@ -100,7 +100,7 @@ export function DayView({ day, timeZone, loadedAt }: { day: Ready; timeZone: str
             if (!events.length) return null;
             return (
               <section key={part} className="mb-6" aria-label={part}>
-                <h2 className="border-b border-gold font-display text-2xl font-medium text-emerald">{part}</h2>
+                <h2 className="border-b border-gold font-display text-2xl font-bold text-emerald">{part}</h2>
                 <ol>
                   {events.map((e) => {
                     const isNow = live?.now?.id === e.id;

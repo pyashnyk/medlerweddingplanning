@@ -53,13 +53,13 @@ export function DueDates({
 
   return (
     <form
-      className="mt-4 border border-gold/60 bg-white p-4 sm:p-5"
+      className="mt-4 rounded-xl border border-gold/60 bg-white p-4 sm:p-5"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
-      <h3 className="font-display text-2xl font-medium">Final due dates</h3>
+      <h3 className="font-display text-2xl font-bold">Final due dates</h3>
       <p className="mt-1 text-sm text-ink-soft">Leave any you don&apos;t know blank. These save to your Budget tab.</p>
       <ul className="mt-3 divide-y divide-cream-deep">
         {rows.map((l) => (

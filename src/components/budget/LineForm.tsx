@@ -73,7 +73,7 @@ export function LineForm({
 
   return (
     <form
-      className="mt-4 grid gap-4 border border-gold/60 bg-white p-4 sm:grid-cols-3"
+      className="mt-4 grid gap-4 rounded-xl border border-gold/60 bg-white p-4 sm:grid-cols-3"
       onSubmit={(e) => {
         e.preventDefault();
         submit();

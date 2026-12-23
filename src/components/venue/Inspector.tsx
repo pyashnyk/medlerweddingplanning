@@ -71,9 +71,9 @@ export function Inspector({
   const block = (seats: number, rows: number) => onChange({ ...item, seats, rows, ...chairBlock(seats, rows) });
 
   return (
-    <section className="border border-gold bg-white p-4" aria-label={`${item.label || KINDS[item.kind].label} details`}>
+    <section className="rounded-xl border border-gold bg-white p-4" aria-label={`${item.label || KINDS[item.kind].label} details`}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl font-medium text-emerald">{KINDS[item.kind].label}</h2>
+        <h2 className="font-display text-2xl font-bold text-emerald">{KINDS[item.kind].label}</h2>
         <button className="min-h-10 text-sm text-emerald underline underline-offset-4" onClick={onClose}>
           Done
         </button>

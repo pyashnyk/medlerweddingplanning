@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireViewer } from "@/lib/access";
 import { isSample } from "@/lib/store";
+import { HeaderVine } from "@/components/ornament/HeaderVine";
 import { MainNav } from "@/components/MainNav";
 import { SignOut } from "@/components/SignOut";
 
@@ -8,9 +9,10 @@ export default async function PlannerLayout({ children }: { children: React.Reac
   const viewer = await requireViewer();
   return (
     <>
-      <header className="bg-emerald text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-6">
-          <Link href="/guests" className="font-display text-2xl font-medium">
+      <header className="relative overflow-hidden border-b-2 border-gold bg-emerald text-white">
+        <HeaderVine />
+        <div className="relative mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-6">
+          <Link href="/guests" className="font-display text-2xl font-bold">
             {process.env.COUPLE_NAMES || "Our wedding"}
           </Link>
           <MainNav />

@@ -32,8 +32,8 @@ export function MusicList({ day, notify }: { day: DayData; notify: Notify }) {
         if (!rows.length && open !== `new-${part}` && part !== "Reception") return null;
         return (
           <section key={part} className="mt-8" aria-label={`${part} music`}>
-            <div className="flex min-h-11 items-center justify-between gap-3 border-b border-gold">
-              <h2 className="font-display text-2xl font-medium text-emerald">{part}</h2>
+            <div className="flex min-h-11 items-center justify-between gap-3 border-b border-gold sprig">
+              <h2 className="font-display text-2xl font-bold text-emerald">{part}</h2>
               <button
                 className="min-h-10 text-sm font-semibold text-emerald underline underline-offset-4"
                 aria-label={`Add music to ${part}`}

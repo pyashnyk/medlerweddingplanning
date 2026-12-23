@@ -18,7 +18,7 @@ export function SetupReview({ plan }: { plan: SetupPlan }) {
   if (plan.problems.length) {
     return (
       <div role="alert">
-        <h1 className="font-display text-4xl font-medium text-burgundy">The sheet isn&apos;t ready</h1>
+        <h1 className="font-display text-4xl font-bold text-burgundy">The sheet isn&apos;t ready</h1>
         <ul className="mt-4 list-disc space-y-1 pl-5">
           {plan.problems.map((p) => (
             <li key={p}>{p}</li>
@@ -31,7 +31,7 @@ export function SetupReview({ plan }: { plan: SetupPlan }) {
   if (plan.done) {
     return (
       <div>
-        <h1 className="font-display text-4xl font-medium text-emerald">Setup is complete</h1>
+        <h1 className="font-display text-4xl font-bold text-emerald">Setup is complete</h1>
         <p className="mt-2">Every guest and household has a permanent ID.</p>
         {message && <p role="alert" className="mt-4 text-burgundy">{message}</p>}
         <Link href="/guests" className="btn btn-primary mt-5">
@@ -60,17 +60,17 @@ export function SetupReview({ plan }: { plan: SetupPlan }) {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="font-display text-4xl font-medium text-emerald">Review setup</h1>
+      <h1 className="font-display text-4xl font-bold text-emerald">Review setup</h1>
       <p className="mt-2">Nothing changes until you press the button. Your existing cells stay as they are.</p>
 
-      <h2 className="mt-8 font-display text-2xl font-medium">What will be added</h2>
+      <h2 className="mt-8 font-display text-2xl font-bold">What will be added</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {additions.map((a) => (
           <li key={a}>{a}</li>
         ))}
       </ul>
 
-      <h2 className="mt-8 font-display text-2xl font-medium">Households</h2>
+      <h2 className="mt-8 font-display text-2xl font-bold">Households</h2>
       {exact.length > 0 && <p className="mt-1">{exact.length} guests have the same name in both tabs.</p>}
       {review.length > 0 && (
         <>

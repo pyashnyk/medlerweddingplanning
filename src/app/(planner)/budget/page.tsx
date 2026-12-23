@@ -21,7 +21,7 @@ export default async function BudgetPage() {
   if (!isBudgetSetUp(tabs)) {
     return (
       <div className="max-w-xl">
-        <h1 className="font-display text-4xl font-medium text-emerald">Your budget needs a quick setup</h1>
+        <h1 className="font-display text-4xl font-bold text-emerald">Your budget needs a quick setup</h1>
         <p className="mt-3">
           The site adds a Payments tab and links each vendor to a budget category. You&apos;ll see every change before
           it&apos;s made.

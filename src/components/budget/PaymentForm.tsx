@@ -94,7 +94,7 @@ export function PaymentForm({
 
   return (
     <form
-      className="mt-2 grid gap-4 border border-gold/60 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="mt-2 grid gap-4 rounded-xl border border-gold/60 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
       onSubmit={(e) => {
         e.preventDefault();
         submit();

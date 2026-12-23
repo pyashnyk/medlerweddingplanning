@@ -9,7 +9,7 @@ export function MealChoices({ meals, raw, onDone }: { meals: string[]; raw: stri
   const [busy, start] = useTransition();
   return (
     <form
-      className="mt-4 border border-gold/60 bg-white p-5"
+      className="mt-4 rounded-xl border border-gold/60 bg-white p-5"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
