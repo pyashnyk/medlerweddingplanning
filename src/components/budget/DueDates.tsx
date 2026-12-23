@@ -18,7 +18,7 @@ export function DueDates({
   onCancel: () => void;
 }) {
   // Fixed when the form opens, so a refresh behind it can't hide a newer change.
-  const [rows] = useState(() => lines.filter((l) => l.remaining > 0 || l.finalDue.exact));
+  const [rows] = useState(() => lines.filter((l) => l.finalBill > 0 || l.finalDue.exact));
   const [from, setFrom] = useState(() => Object.fromEntries(rows.map((l) => [l.id, l.finalDue.exact])));
   const [dates, setDates] = useState(() => Object.fromEntries(rows.map((l) => [l.id, l.finalDue.value ?? ""])));
   const [newer, setNewer] = useState<Record<string, string>>({});
@@ -72,7 +72,7 @@ export function DueDates({
               )}
             </div>
             <p className="tabular-nums sm:text-right">
-              {money(Math.max(0, l.remaining))}
+              {money(l.finalBill)}
               {l.quoted.value === null && <span className="text-sm text-ink-soft sm:block"> estimate</span>}
             </p>
             <div>
