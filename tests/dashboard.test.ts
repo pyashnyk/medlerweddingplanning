@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { rawBudgetTabs } from "@/lib/budget/sample";
 import { applyBudgetSetup, BUDGET_SETUP_TABS, planBudget } from "@/lib/budget/setup";
 import { readDashboard } from "@/lib/dashboard/read";
+import { isTaskKey, PRIORITIES, quoteLead, savePriority, suggest } from "@/lib/dashboard/priority";
 import { findTasks } from "@/lib/dashboard/tasks";
 import { saveRows, setUpDay } from "@/lib/day/store";
 import { GUEST_TAB } from "@/lib/guests/model";
@@ -16,7 +17,7 @@ import { saveLayout, setUpVenue } from "@/lib/venue/store";
 const NOW = "2027-03-10";
 let gw: MemoryGateway;
 const read = () => readDashboard(gw, NOW);
-const tasks = async () => findTasks(await read()).map((t) => `${t.level}: ${t.text}`);
+const tasks = async (daysLeft: number | null = 83) => findTasks(await read(), daysLeft).map((t) => `${t.level}: ${t.text}`);
 const guestSetup = async () => {
   const p = planSetup(await gw.read(SETUP_TABS));
   await applySetup(gw, Object.fromEntries(p.matches.map((m) => [m.row, m.householdRow])), p.fingerprint, "T");
@@ -28,7 +29,7 @@ beforeEach(() => {
 
 describe("dashboard", () => {
   it("copes with nothing, or only some parts, set up", async () => {
-    expect(await read()).toEqual({ guests: null, budget: null, venue: null, day: null });
+    expect(await read()).toEqual({ guests: null, budget: null, venue: null, day: null, priorities: {} });
     expect(await tasks()).toEqual([]);
     await guestSetup();
     expect(await read()).toMatchObject({ guests: { guests: expect.any(Array) }, budget: null, venue: null, day: null });
@@ -52,11 +53,39 @@ describe("dashboard", () => {
       const list = await tasks();
       expect(list[0]).toBe("now: Overdue: Finch Paper Co., $380.00");
       expect(list[1]).toBe("soon: Pay: Second Verse DJs, $1,100.00");
-      expect(list).toContain("decide: Get quotes for 2 categories");
+      expect(list).toContain("decide: Get a quote: Beverage");
       expect(list).toContain("decide: Get real room measurements");
       expect(list).toContain("decide: Set times for 27 events");
       expect(list).toContain("decide: Pick songs for 13 moments");
       expect(list.map((t) => t.split(":")[0])).toEqual([...list.map((t) => t.split(":")[0]!)].sort((a, b) => ["now", "soon", "decide"].indexOf(a) - ["now", "soon", "decide"].indexOf(b)));
+    });
+
+    it("suggests priorities from usual lead times, rising as the day gets closer", async () => {
+      const at = async (days: number) =>
+        Object.fromEntries(findTasks(await read(), days).flatMap((t) => (t.priority ? [[t.priority.key.split(" B-")[0]! + (t.text.split(": ")[1] ?? ""), t.priority.value]] : [])));
+      expect(await at(325)).toMatchObject({
+        "due dates": "High",
+        quoteBeverage: "High",
+        "quoteWedding Day Transportation": "Medium",
+        "room sizes": "Medium",
+        songs: "Low",
+        "event times": "Low",
+      });
+      expect(await at(60)).toMatchObject({ songs: "High", "event times": "High" });
+      expect(suggest(quoteLead("Groom Attire"), 325)).toBe("Medium");
+      expect(suggest(quoteLead("Rehearsal Dinner"), 325)).toBe("Medium");
+      expect(suggest(quoteLead("Dress Alterations"), 325)).toBe("Low");
+    });
+
+    it("keeps your own choice, sorts by it, and warns about newer changes", async () => {
+      expect(await savePriority(gw, "songs", "", "High", "T")).toEqual({ ok: true });
+      const list = findTasks(await read(), 325).filter((t) => t.priority);
+      expect(list.find((t) => t.priority!.key === "songs")!.priority).toMatchObject({ value: "High", saved: "High" });
+      expect(list.map((t) => t.priority!.value)).toEqual([...list.map((t) => t.priority!.value)].sort((a, b) => PRIORITIES.indexOf(a) - PRIORITIES.indexOf(b)));
+      expect(await savePriority(gw, "songs", "", "Low", "T")).toMatchObject({ reason: "conflict" });
+      expect(await savePriority(gw, "songs", "High", "Low", "T")).toEqual({ ok: true });
+      expect(gw.tabs.get("Site Settings")!.cells.filter((r) => r[0]!.value === "Priority: songs")).toHaveLength(1);
+      expect(isTaskKey("Meal choices")).toBe(false);
     });
 
     it("notices declined guests in seats, missing meals and time clashes", async () => {

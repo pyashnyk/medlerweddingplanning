@@ -5,21 +5,44 @@ import { totals } from "../guests/model";
 import { money } from "../money";
 import { findProblems } from "../venue/geometry";
 import { stats } from "../venue/model";
+import { PRIORITIES, quoteLead, suggest, type Priority } from "./priority";
 import type { Dashboard } from "./read";
 
 /** now: something is wrong or late. soon: coming up. decide: open questions. */
 export type Level = "now" | "soon" | "decide";
-export type Task = { level: Level; text: string; detail?: string; href: string; area: string };
+export type Task = {
+  level: Level;
+  text: string;
+  detail?: string;
+  href: string;
+  area: string;
+  /** Only for open questions. `saved` is what the sheet holds, to detect newer changes. */
+  priority?: { key: string; value: Priority; saved: string };
+};
 
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 const vendorOf = (b: { name: string; vendors: string[] }) =>
   b.vendors.filter((v) => !/^(tbd|tba)$/i.test(v)).join(", ") || b.name;
 
 /** Everything across the site that needs one of you, most pressing first. */
-export function findTasks({ guests, budget, venue, day }: Dashboard): Task[] {
+export function findTasks({ guests, budget, venue, day, priorities }: Dashboard, daysLeft: number | null): Task[] {
   const out: Task[] = [];
   const add = (level: Level, area: string, href: string, text: string, detail?: string) =>
     out.push({ level, area, href, text, ...(detail ? { detail } : {}) });
+
+  /** `lead` is how many months before the wedding it's usually settled. */
+  const decide = (key: string, lead: number, area: string, href: string, text: string, detail?: string) => {
+    const saved = priorities[key] ?? "";
+    const value = PRIORITIES.find((p) => p === saved.trim()) ?? suggest(lead, daysLeft);
+    out.push({
+      level: "decide",
+      area,
+      href,
+      text,
+      detail: detail ?? `Usually settled ${many(lead, "month")} before`,
+      priority: { key, value, saved },
+    });
+  };
 
   if (budget) {
     const bills = toBills(budget.dues);
@@ -36,17 +59,17 @@ export function findTasks({ guests, budget, venue, day }: Dashboard): Task[] {
     }
     const undated = bills.filter((b) => b.when === "undated");
     if (undated.length) {
-      add(
-        "decide",
+      decide(
+        "due dates",
+        12,
         "Budget",
         "/budget",
         `Add due dates for ${many(undated.length, "bill")}`,
         `${money(undated.reduce((t, b) => t + b.amount, 0))} has no date, so there can't be reminders`,
       );
     }
-    if (budget.totals.unquoted) {
-      const names = budget.lines.filter((l) => l.quoted.value === null).map((l) => l.name);
-      add("decide", "Budget", "/budget", `Get quotes for ${many(names.length, "category", "categories")}`, names.join(", "));
+    for (const l of budget.lines) {
+      if (l.quoted.value === null) decide(`quote ${l.id}`, quoteLead(l.name), "Budget", "/budget", `Get a quote: ${l.name}`);
     }
     if (budget.issues.length) add("now", "Budget", "/budget", `Fix ${many(budget.issues.length, "budget row")} in the sheet`, budget.issues[0]);
   }
@@ -69,9 +92,9 @@ export function findTasks({ guests, budget, venue, day }: Dashboard): Task[] {
     }
     if (venue.issues.length) add("now", "Venue", "/venue", `Fix ${many(venue.issues.length, "layout problem")} in the sheet`, venue.issues[0]);
     const rough = Object.entries(venue.rooms).filter(([, r]) => !r.measured).map(([name]) => name);
-    if (rough.length) add("decide", "Venue", "/venue", "Get real room measurements", `${rough.join(" and ")} ${rough.length === 1 ? "is" : "are"} approximate`);
+    if (rough.length) decide("room sizes", 6, "Venue", "/venue", "Get real room measurements", `${rough.join(" and ")} ${rough.length === 1 ? "is" : "are"} approximate`);
     if (venue.layouts.length && !venue.layouts.some((l) => l.plan.items.some((i) => i.kind === "dance"))) {
-      add("decide", "Venue", "/venue", "Place the dance floor", "No layout has one");
+      decide("dance floor", 4, "Venue", "/venue", "Place the dance floor", "No layout has one");
     }
   }
 
@@ -83,12 +106,13 @@ export function findTasks({ guests, budget, venue, day }: Dashboard): Task[] {
     if (overlaps) add("soon", "Wedding day", "/wedding-day", `Check ${many(overlaps, "overlapping time")}`);
     if (day.issues.length) add("now", "Wedding day", "/wedding-day", `Fix ${many(day.issues.length, "wedding day row")} in the sheet`, day.issues[0]);
     const untimed = day.events.filter((e) => e.start === null).length;
-    if (untimed) add("decide", "Wedding day", "/wedding-day", `Set times for ${many(untimed, "event")}`);
+    if (untimed) decide("event times", 2, "Wedding day", "/wedding-day", `Set times for ${many(untimed, "event")}`);
     const silent = day.music.filter((m) => !m.song).length;
-    if (silent) add("decide", "Wedding day", "/wedding-day", `Pick songs for ${many(silent, "moment")}`);
-    if (!day.contacts.length) add("decide", "Wedding day", "/wedding-day", "Add contacts for the day", "Then they're one tap away in the phone view");
+    if (silent) decide("songs", 3, "Wedding day", "/wedding-day", `Pick songs for ${many(silent, "moment")}`);
+    if (!day.contacts.length) decide("contacts", 1, "Wedding day", "/wedding-day", "Add contacts for the day", "Then they're one tap away in the phone view");
   }
 
   const rank: Level[] = ["now", "soon", "decide"];
-  return out.sort((a, b) => rank.indexOf(a.level) - rank.indexOf(b.level));
+  const weight = (t: Task) => (t.priority ? PRIORITIES.indexOf(t.priority.value) : 0);
+  return out.sort((a, b) => rank.indexOf(a.level) - rank.indexOf(b.level) || weight(a) - weight(b));
 }

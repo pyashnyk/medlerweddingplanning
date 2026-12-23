@@ -4,6 +4,7 @@ import { readWeddingDay, type DayState } from "../day/store";
 import { GUEST_TAB, HOUSEHOLD_TAB, isSetUp, readGuestData, SETTINGS_TAB, type GuestData } from "../guests/model";
 import { LOG_TAB } from "../sheet/safe-save";
 import type { Op, SheetGateway, Tab } from "../sheet/types";
+import { readPriorities } from "./priority";
 import { INDEX_TAB, readVenue, type VenueState } from "../venue/store";
 
 /** Reads every tab the dashboard needs in one go, then answers from that copy. */
@@ -45,6 +46,8 @@ export type Dashboard = {
   budget: BudgetData | null;
   venue: Extract<VenueState, { status: "ready" }> | null;
   day: Extract<DayState, { status: "ready" }> | null;
+  /** Priorities you've chosen yourselves, by task. */
+  priorities: Record<string, string>;
 };
 
 export async function readDashboard(gateway: SheetGateway, today: string): Promise<Dashboard> {
@@ -58,5 +61,6 @@ export async function readDashboard(gateway: SheetGateway, today: string): Promi
     budget: isBudgetSetUp(tabs) ? readBudget(tabs, today) : null,
     venue: venue.status === "ready" ? venue : null,
     day: day?.status === "ready" ? day : null,
+    priorities: readPriorities(tabs.get(SETTINGS_TAB)),
   };
 }

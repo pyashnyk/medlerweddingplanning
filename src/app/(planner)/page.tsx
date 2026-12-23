@@ -56,8 +56,8 @@ export default async function HomePage() {
           )}
         </div>
         <section aria-label="To do" className="lg:row-span-2">
-          {Object.values(data).some(Boolean) ? (
-            <TaskList tasks={findTasks(data)} />
+          {data.guests || data.budget || data.venue || data.day ? (
+            <TaskList tasks={findTasks(data, now && !now.isDay ? now.daysLeft : now ? 0 : null)} />
           ) : (
             <p className="border-l-4 border-gold bg-white p-4">Set up the sections below, and your to-do list will appear here.</p>
           )}
