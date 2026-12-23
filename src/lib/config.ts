@@ -37,7 +37,6 @@ export function readConfig(env: Env): AppConfig {
   const source = rawSource === "sheet" ? "sheet" : "sample";
 
   const allowedEmails = parseEmails(env.ALLOWED_EMAILS);
-  if (allowedEmails.length > 2) errors.push("ALLOWED_EMAILS must list at most two emails.");
 
   const missingLogin = LOGIN_KEYS.filter((k) => !has(k));
   const loginStarted = missingLogin.length < LOGIN_KEYS.length;

@@ -21,12 +21,15 @@ describe("settings", () => {
     expect(readConfig({ ...login, ALLOWED_EMAILS: "" }).errors).not.toEqual([]);
     expect(readConfig({ DATA_SOURCE: "sheets" }).errors).not.toEqual([]);
   });
-  it("allows only the two listed emails", () => {
+  it("allows only the listed emails", () => {
     const config = readConfig(login);
     expect(isAllowed(config, "a@EXAMPLE.com")).toBe(true);
     expect(isAllowed(config, "c@example.com")).toBe(false);
     expect(isAllowed(config, undefined)).toBe(false);
     expect(isAllowed({ allowedEmails: [] }, "")).toBe(false);
-    expect(readConfig({ ...login, ALLOWED_EMAILS: "a@x,b@x,c@x" }).errors).not.toEqual([]);
+    const three = readConfig({ ...login, ALLOWED_EMAILS: "a@x.com,b@x.com, c@x.com" });
+    expect(three.errors).toEqual([]);
+    expect(isAllowed(three, "c@x.com")).toBe(true);
+    expect(isAllowed(three, "d@x.com")).toBe(false);
   });
 });

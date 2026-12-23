@@ -37,7 +37,7 @@ export default async function LoginPage({
                   : "Sign-in didn't finish. Please try again."}
               </p>
             )}
-            <p className="mt-6 text-ink-soft">This site is private to the two of you.</p>
+            <p className="mt-6 text-ink-soft">This site is private. Sign in with an invited Google account.</p>
             <form
               className="mt-6"
               action={async () => {

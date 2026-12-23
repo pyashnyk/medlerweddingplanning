@@ -1,6 +1,6 @@
 # Wedding planner
 
-A private wedding planning site for two people, backed by a Google Sheet.
+A private wedding planning site, backed by a Google Sheet.
 Built with Next.js, TypeScript and Tailwind.
 
 | Step | Status |
@@ -32,7 +32,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run build`.
 ## Set up Google login
 
 1. In [Google Cloud](https://console.cloud.google.com), create a project.
-2. Set up the OAuth consent screen as **External**, and add both of your emails as test users.
+2. Set up the OAuth consent screen as **External**, and add everyone who will sign in as a test user.
 3. Create an OAuth client ID of type **Web application** with these redirect addresses:
    - `http://localhost:3000/api/auth/callback/google`
    - `https://YOUR-SITE.vercel.app/api/auth/callback/google`
