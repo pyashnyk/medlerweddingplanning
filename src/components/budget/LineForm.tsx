@@ -82,7 +82,7 @@ export function LineForm({
       {field("estimated", "Estimated cost")}
       {field("quoted", "Actual cost")}
       <label className="text-sm font-semibold">
-        Final bill due
+        Final due date
         <input
           type="date"
           className="field mt-1 font-normal"

@@ -62,7 +62,8 @@ function DueRow({ due: d, today, onNotice }: { due: Due; today: string; onNotice
   const [paidOn, setPaidOn] = useState(today);
   const [busy, start] = useTransition();
   const { title, sub } = heading(d.name, d.vendors);
-  const type = d.type.toLowerCase();
+  // A final bill is the usual case, so only deposits and other payments are labelled.
+  const type = d.type === "Final bill" ? "" : d.type.toLowerCase();
 
   const pay = () =>
     start(async () => {
@@ -96,10 +97,10 @@ function DueRow({ due: d, today, onNotice }: { due: Due; today: string; onNotice
       <div className="col-span-2 min-w-0 sm:col-span-1">
         <p className="break-words font-semibold">
           {title}
-          {!sub && <span className="font-normal"> {type}</span>}
+          {!sub && type && <span className="font-normal"> {type}</span>}
         </p>
         <p className="text-sm text-ink-soft">
-          {[sub && `${sub} ${type}`, d.due && `${formatDay(d.due)}, ${relative(d.due, today)}`].filter(Boolean).join(" · ")}
+          {[sub && `${sub} ${type}`.trim(), d.due && `${formatDay(d.due)}, ${relative(d.due, today)}`].filter(Boolean).join(" · ")}
         </p>
       </div>
       <p className="text-lg font-semibold tabular-nums">{money(d.amount)}</p>

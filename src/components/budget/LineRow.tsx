@@ -49,7 +49,7 @@ export function LineRow({
           <p className="text-sm text-ink-soft">
             {[
               sub ?? (underVendor ? null : "No vendor yet"),
-              l.finalDue.value && `final bill ${formatDay(l.finalDue.value)}`,
+              l.finalDue.value && `due ${formatDay(l.finalDue.value)}`,
               over > 0 && `${money(over)} over estimate`,
             ]
               .filter(Boolean)
