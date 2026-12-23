@@ -17,7 +17,7 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="grid min-h-dvh grid-rows-[20rem_1fr] bg-cream lg:grid-cols-[2fr_3fr] lg:grid-rows-1">
+    <main className="grid min-h-dvh grid-rows-[24rem_1fr] bg-cream lg:grid-cols-[2fr_3fr] lg:grid-rows-1">
       <GlassWindow className="h-full w-full lg:h-dvh" />
       <div className="w-full max-w-lg px-6 py-10 sm:px-10 lg:self-center lg:px-20">
         <h1 className="font-display text-4xl font-bold text-emerald">Wedding planner</h1>
