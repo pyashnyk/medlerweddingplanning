@@ -22,7 +22,7 @@ export default async function SetupPage() {
       <SetupReview key={plan.fingerprint} plan={plan} />
       {isSample() && (
         <section className="mt-12 border-t border-gold/50 pt-6">
-          <h2 className="font-display text-2xl font-bold text-emerald">Sample data</h2>
+          <h2 className="font-display text-2xl font-semibold text-emerald">Sample data</h2>
           <p className="mt-1 text-sm text-ink-soft">Both buttons discard your sample changes and start over.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <form

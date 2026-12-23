@@ -20,7 +20,7 @@ export default async function GuestsPage() {
   if (!isSetUp(tabs)) {
     return (
       <div className="max-w-xl">
-        <h1 className="font-display text-4xl font-bold text-emerald">Your sheet needs a quick setup</h1>
+        <h1 className="font-display text-4xl font-semibold text-emerald">Your sheet needs a quick setup</h1>
         <p className="mt-3">
           The site adds an ID for each guest and columns for RSVPs and meals. You&apos;ll see every change before
           it&apos;s made.

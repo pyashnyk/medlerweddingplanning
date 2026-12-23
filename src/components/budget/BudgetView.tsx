@@ -36,9 +36,9 @@ export function BudgetView({ data }: { data: BudgetData }) {
       <h1 className="sr-only">Budget</h1>
       <section aria-label="Totals" className="grid gap-8 md:grid-cols-[3fr_2fr] md:gap-12">
         <div>
-          <p className="font-display text-4xl font-bold text-emerald [font-variant-numeric:lining-nums] sm:text-5xl">
+          <p className="font-display text-5xl font-semibold text-emerald sm:text-6xl">
             <span data-testid="remaining">{money(t.remaining)}</span>
-            <span className="text-2xl font-normal text-ink-soft sm:text-3xl"> left to pay</span>
+            <span className="text-3xl font-medium text-ink-soft sm:text-4xl"> left to pay</span>
           </p>
           <div className="mt-5 flex h-3 gap-0.5" aria-hidden>
             {t.paid > 0 && <div className="bg-emerald" style={{ flexGrow: t.paid }} />}
@@ -98,7 +98,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
 
       <section className="mt-10" aria-label="Payments due">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="sprig font-display text-3xl font-bold text-emerald">Payments due</h2>
+          <h2 className="sprig font-display text-3xl font-semibold text-emerald">Payments due</h2>
           {!dating && (
             <button className="btn btn-primary" onClick={() => setDating(true)}>
               Enter due dates
@@ -120,7 +120,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
 
       <section className="mt-12" aria-label="All costs">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="sprig font-display text-3xl font-bold text-emerald">All costs</h2>
+          <h2 className="sprig font-display text-3xl font-semibold text-emerald">All costs</h2>
           <select
             className="field w-auto"
             aria-label="Group costs"
@@ -143,7 +143,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
           <div key={g.name || "all"} className={g.name ? "mt-6" : "mt-3 lg:mt-0"}>
             {g.name && (
               <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-gold pb-1">
-                <h3 className="font-display text-xl font-bold text-emerald">{g.name}</h3>
+                <h3 className="font-display text-xl font-semibold text-emerald">{g.name}</h3>
                 <span className="text-sm tabular-nums">
                   {money(g.lines.reduce((s, l) => s + Math.max(0, l.remaining), 0))} remaining
                 </span>

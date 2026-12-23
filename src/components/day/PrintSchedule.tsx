@@ -29,7 +29,7 @@ export function PrintSchedule({ day }: { day: Ready }) {
           Print or save as PDF
         </button>
       </div>
-      <h1 className="font-display text-4xl font-bold text-emerald">Wedding day schedule</h1>
+      <h1 className="font-display text-4xl font-semibold text-emerald">Wedding day schedule</h1>
       <p>{[day.info.date && formatDay(day.info.date), day.info.place].filter(Boolean).join(", ")}</p>
 
       <table className="mt-6 w-full border-collapse text-sm">
@@ -47,7 +47,7 @@ export function PrintSchedule({ day }: { day: Ready }) {
           return events.length ? (
             <tbody key={part}>
               <tr className="break-after-avoid">
-                <th colSpan={6} className="pb-1 pt-4 text-left font-display text-xl font-bold">
+                <th colSpan={6} className="pb-1 pt-4 text-left font-display text-xl font-semibold">
                   {part}
                 </th>
               </tr>
@@ -68,7 +68,7 @@ export function PrintSchedule({ day }: { day: Ready }) {
 
       {show.Music && (
         <>
-          <h2 className="mt-8 break-after-avoid font-display text-2xl font-bold">Music</h2>
+          <h2 className="mt-8 break-after-avoid font-display text-2xl font-semibold">Music</h2>
           <table className="mt-2 w-full border-collapse text-sm">
             <thead>
               <tr>
@@ -95,7 +95,7 @@ export function PrintSchedule({ day }: { day: Ready }) {
       )}
       {show.Contacts && (
         <>
-          <h2 className="mt-8 break-after-avoid font-display text-2xl font-bold">Contacts</h2>
+          <h2 className="mt-8 break-after-avoid font-display text-2xl font-semibold">Contacts</h2>
           <table className="mt-2 w-full border-collapse text-sm">
             <thead>
               <tr>

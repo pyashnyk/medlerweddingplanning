@@ -168,7 +168,7 @@ export function GuestList({ data }: { data: GuestData }) {
         return (
           <section key={group.id || "none"} className="mt-8" aria-label={group.name}>
             <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 border-b border-gold">
-              <h2 className="font-display text-xl font-bold text-emerald">{group.name}</h2>
+              <h2 className="font-display text-xl font-semibold text-emerald">{group.name}</h2>
               {group.id && pending.length > 1 && (
                 <button
                   className="min-h-10 text-sm font-semibold text-emerald underline underline-offset-4"

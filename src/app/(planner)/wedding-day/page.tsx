@@ -15,7 +15,7 @@ export default async function WeddingDayPage() {
   if (day.status === "guests-first") {
     return (
       <div className="max-w-xl">
-        <h1 className="font-display text-4xl font-bold text-emerald">Set up your guests first</h1>
+        <h1 className="font-display text-4xl font-semibold text-emerald">Set up your guests first</h1>
         <p className="mt-3">That step adds the settings and change log this page uses.</p>
         <Link href="/setup" className="btn btn-primary mt-6">
           Review setup

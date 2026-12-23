@@ -23,7 +23,7 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
   if (plan.problems.length) {
     return (
       <div role="alert">
-        <h1 className="font-display text-4xl font-bold text-burgundy">The budget isn&apos;t ready</h1>
+        <h1 className="font-display text-4xl font-semibold text-burgundy">The budget isn&apos;t ready</h1>
         <ul className="mt-4 list-disc space-y-1 pl-5">
           {plan.problems.map((p) => (
             <li key={p}>{p}</li>
@@ -36,7 +36,7 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
   if (plan.done) {
     return (
       <div>
-        <h1 className="font-display text-4xl font-bold text-emerald">Budget setup is complete</h1>
+        <h1 className="font-display text-4xl font-semibold text-emerald">Budget setup is complete</h1>
         <p className="mt-2">Every category and vendor is linked.</p>
         <Link href="/budget" className="btn btn-primary mt-5">
           Go to budget
@@ -56,10 +56,10 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
 
   return (
     <fieldset disabled={!ready} className="min-w-0 max-w-3xl">
-      <h1 className="font-display text-4xl font-bold text-emerald">Review budget setup</h1>
+      <h1 className="font-display text-4xl font-semibold text-emerald">Review budget setup</h1>
       <p className="mt-2">Nothing changes until you press the button. Your existing amounts and formulas stay as they are.</p>
 
-      <h2 className="mt-8 font-display text-2xl font-bold">What will be added</h2>
+      <h2 className="mt-8 font-display text-2xl font-semibold">What will be added</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {plan.newTabs.length > 0 && <li>New tabs: {plan.newTabs.join(", ")}</li>}
         {plan.newColumns.map((c) => (
@@ -71,7 +71,7 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
 
       {confirm.length > 0 && (
         <>
-          <h2 className="mt-8 font-display text-2xl font-bold">Were these really paid?</h2>
+          <h2 className="mt-8 font-display text-2xl font-semibold">Were these really paid?</h2>
           <p className="mt-1">A formula in your sheet marks them as paid, so the site can&apos;t be sure.</p>
           <ul className="mt-4 divide-y divide-cream-deep border-y border-cream-deep">
             {confirm.map((l) => (
@@ -105,7 +105,7 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
 
       {imports.length > 0 && (
         <>
-          <h2 className="mt-8 font-display text-2xl font-bold">Payments to record</h2>
+          <h2 className="mt-8 font-display text-2xl font-semibold">Payments to record</h2>
           <p className="mt-1">These come from your deposit and paid columns.</p>
           <table className="mt-3 w-full text-left">
             <thead className="border-b border-gold text-sm">
@@ -136,7 +136,7 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
 
       {review.length > 0 && (
         <>
-          <h2 className="mt-8 font-display text-2xl font-bold">Vendors to check</h2>
+          <h2 className="mt-8 font-display text-2xl font-semibold">Vendors to check</h2>
           <p className="mt-1">Their category isn&apos;t written the same way in both tabs.</p>
           <ul className="mt-4 divide-y divide-cream-deep border-y border-cream-deep">
             {review.map((l) => (

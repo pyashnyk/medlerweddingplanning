@@ -59,7 +59,7 @@ export function DueDates({
         submit();
       }}
     >
-      <h3 className="font-display text-2xl font-bold">Final due dates</h3>
+      <h3 className="font-display text-2xl font-semibold">Final due dates</h3>
       <p className="mt-1 text-sm text-ink-soft">Leave any you don&apos;t know blank. These save to your Budget tab.</p>
       <ul className="mt-3 divide-y divide-cream-deep">
         {rows.map((l) => (

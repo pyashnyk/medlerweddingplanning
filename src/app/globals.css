@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource/quattrocento/latin.css";
-@import "@fontsource/quattrocento/latin-ext.css";
+@import "@fontsource-variable/cormorant-garamond/index.css";
 @import "@fontsource-variable/figtree/index.css";
 
 @theme {
@@ -15,7 +14,7 @@
   --color-gold-light: #dfc48a;
   --color-ink: #23302b;
   --color-ink-soft: #586660;
-  --font-display: "Quattrocento", Georgia, serif;
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
   --font-sans: "Figtree Variable", system-ui, sans-serif;
 }
 
@@ -54,9 +53,22 @@
 }
 
 /* Ornament: a gold tendril under page titles, and a bud where a section rule begins. */
+@layer utilities {
+  .font-display.text-xl {
+    font-size: 1.4rem;
+  }
+  .font-display.text-2xl {
+    font-size: 1.7rem;
+    line-height: 1.2;
+  }
+  .font-display.text-4xl {
+    font-size: 2.6rem;
+    line-height: 1.1;
+  }
+}
 @layer components {
-  h1.font-display.text-emerald {
-    letter-spacing: -0.01em;
+  .font-display {
+    font-variant-numeric: lining-nums;
   }
   h1.font-display.text-emerald::after {
     content: "";

@@ -224,7 +224,7 @@ export function Editor({ layout, size, guests }: { layout: Layout; size: RoomSiz
           <Link href="/venue" className="text-sm font-semibold text-emerald underline underline-offset-4">
             All layouts
           </Link>
-          <h1 className="font-display text-4xl font-bold text-emerald">{layout.name}</h1>
+          <h1 className="font-display text-4xl font-semibold text-emerald">{layout.name}</h1>
           <p className="text-sm text-ink-soft">
             {layout.room}, {size.w} × {size.d} ft
             {!size.measured && <strong className="text-burgundy"> Approximate: not to scale</strong>}

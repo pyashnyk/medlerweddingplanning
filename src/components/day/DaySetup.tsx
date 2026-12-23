@@ -10,7 +10,7 @@ export function DaySetup({ tabs, date, place }: { tabs: string[]; date: string; 
   const [busy, start] = useTransition();
   return (
     <fieldset disabled={!ready} className="min-w-0 max-w-2xl">
-      <h1 className="font-display text-4xl font-bold text-emerald">Set up your wedding day</h1>
+      <h1 className="font-display text-4xl font-semibold text-emerald">Set up your wedding day</h1>
       <p className="mt-3">Nothing changes until you press the button. The site will add these tabs to your sheet:</p>
       <ul className="mt-3 list-disc space-y-1 pl-5">
         {tabs.map((t) => (

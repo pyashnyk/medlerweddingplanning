@@ -15,7 +15,7 @@ export default async function VenuePage() {
   if (v.status === "guests-first") {
     return (
       <div className="max-w-xl">
-        <h1 className="font-display text-4xl font-bold text-emerald">Set up your guests first</h1>
+        <h1 className="font-display text-4xl font-semibold text-emerald">Set up your guests first</h1>
         <p className="mt-3">Seating uses each guest&apos;s permanent ID, so that comes before the floor plan.</p>
         <Link href="/setup" className="btn btn-primary mt-6">
           Review setup

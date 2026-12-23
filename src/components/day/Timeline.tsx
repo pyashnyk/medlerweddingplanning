@@ -78,7 +78,7 @@ export function Timeline({ day, notify }: { day: DayData; notify: Notify }) {
         return (
           <section key={part} className="mt-8 first:mt-0" aria-label={part}>
             <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-gold sprig">
-              <h2 className="font-display text-2xl font-bold text-emerald">{part}</h2>
+              <h2 className="font-display text-2xl font-semibold text-emerald">{part}</h2>
               <div className="flex gap-5">
                 {jumbled && (
                   <button

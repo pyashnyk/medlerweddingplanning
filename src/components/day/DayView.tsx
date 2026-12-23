@@ -60,7 +60,7 @@ export function DayView({ day, timeZone, loadedAt }: { day: Ready; timeZone: str
         {live ? (
           <>
             <p className="mt-2 text-gold-light">Now, {formatTime(at!.minutes)}</p>
-            <p className="font-display text-4xl font-bold leading-tight" data-testid="now">
+            <p className="font-display text-4xl font-semibold leading-tight" data-testid="now">
               {live.now?.title ?? "Nothing scheduled"}
             </p>
             {live.now && <p className="mt-1">{[live.now.location, live.now.person].filter(Boolean).join(" · ")}</p>}
@@ -73,7 +73,7 @@ export function DayView({ day, timeZone, loadedAt }: { day: Ready; timeZone: str
             )}
           </>
         ) : (
-          <p className="mt-2 font-display text-4xl font-bold leading-tight">
+          <p className="mt-2 font-display text-4xl font-semibold leading-tight">
             {!at || !day.info.date
               ? "Wedding day"
               : at.daysLeft > 0
@@ -100,7 +100,7 @@ export function DayView({ day, timeZone, loadedAt }: { day: Ready; timeZone: str
             if (!events.length) return null;
             return (
               <section key={part} className="mb-6" aria-label={part}>
-                <h2 className="border-b border-gold font-display text-2xl font-bold text-emerald">{part}</h2>
+                <h2 className="border-b border-gold font-display text-2xl font-semibold text-emerald">{part}</h2>
                 <ol>
                   {events.map((e) => {
                     const isNow = live?.now?.id === e.id;

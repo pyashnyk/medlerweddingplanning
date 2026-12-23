@@ -9,9 +9,9 @@ export function TotalsPanel({ sum }: { sum: Totals }) {
   return (
     <section aria-label="Totals" className="grid gap-8 md:grid-cols-[3fr_2fr] md:gap-12">
       <div>
-        <p className="font-display text-4xl font-bold text-emerald sm:text-5xl">
+        <p className="font-display text-5xl font-semibold text-emerald sm:text-6xl">
           <span data-testid="attending">{sum.attending}</span>
-          <span className="text-2xl font-normal text-ink-soft sm:text-3xl">
+          <span className="text-3xl font-medium text-ink-soft sm:text-4xl">
             {" "}
             attending of <span data-testid="invited">{sum.invited}</span> invited
           </span>
@@ -30,7 +30,7 @@ export function TotalsPanel({ sum }: { sum: Totals }) {
         </dl>
       </div>
       <div>
-        <h2 className="font-display text-2xl font-bold">Meals for attending guests</h2>
+        <h2 className="font-display text-2xl font-semibold">Meals for attending guests</h2>
         <dl className="mt-2 grid grid-cols-2 gap-x-8">
           {sum.meals.map((m) => (
             <div key={m.name} className="flex justify-between gap-3 border-b border-cream-deep py-1">

@@ -20,7 +20,7 @@ export default async function LoginPage({
     <main className="grid min-h-dvh grid-rows-[24rem_1fr] bg-cream lg:grid-cols-[2fr_3fr] lg:grid-rows-1">
       <GlassWindow className="h-full w-full lg:h-dvh" />
       <div className="w-full max-w-lg px-6 py-10 sm:px-10 lg:self-center lg:px-20">
-        <h1 className="font-display text-4xl font-bold text-emerald">Wedding planner</h1>
+        <h1 className="font-display text-4xl font-semibold text-emerald">Wedding planner</h1>
         {config.errors.length > 0 ? (
           <div className="mt-6" role="alert">
             <p className="font-semibold text-burgundy">The site is locked until its settings are fixed.</p>
