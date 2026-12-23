@@ -59,6 +59,12 @@ describe("geometry", () => {
         expect(planError(plan)).toBeNull();
       }
     }
+    const has = (p: Plan) => p.items.some((i) => i.kind === "dance");
+    const atrium = starterPlan("Cocktail hour", "Atrium", { w: 57, d: 26 }, 125, () => newId("I"));
+    expect(findProblems(atrium.items, "Atrium", { w: 57, d: 26 })).toEqual([]);
+    expect(atrium.items.filter((i) => i.kind === "cocktail")).toHaveLength(12);
+    expect(has(atrium)).toBe(true);
+    expect(has(starterPlan("Reception", "Main Hall", HALL, 125, () => newId("I")))).toBe(false);
     expect(starterPlan("Ceremony", "Main Hall", HALL, 125, () => newId("I")).items.filter((i) => i.kind === "chairs").reduce((t, i) => t + i.seats * i.rows, 0)).toBeGreaterThanOrEqual(125);
   });
 });

@@ -239,14 +239,17 @@ export function starterPlan(
     return Boolean(spot);
   };
   if (type === "Reception") {
-    items.push(makeItem(id(), "dance", "Dance floor", size.w * 0.42, mid));
     add(makeItem(id(), "dj", "DJ", 0, 0));
     for (let n = 1; n <= Math.ceil(guests / 8); n++) if (!add(makeItem(id(), "table", `Table ${n}`, 0, 0))) break;
   }
   if (type === "Cocktail hour") {
+    // Dancing is here too, in the middle of the space the bar leaves free.
+    const bar = ROOM_SHAPES[room].bar;
+    const [from, to] = bar.x === 0 ? [bar.w, 1] : [0, bar.x];
+    items.push(makeItem(id(), "dance", "Dance floor", Math.round(size.w * (from + to)) / 2, mid));
     for (let n = 1; n <= Math.min(12, Math.ceil(guests / 10)); n++) {
       const item = makeItem(id(), "cocktail", `Cocktail ${n}`, 0, 0);
-      const spot = findSpot(item, items, room, size, 9);
+      const spot = findSpot(item, items, room, size, 5);
       if (!spot) break;
       items.push({ ...item, ...spot });
     }
