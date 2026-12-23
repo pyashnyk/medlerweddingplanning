@@ -2,8 +2,7 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 import { requireViewer } from "@/lib/access";
 import { isSample } from "@/lib/store";
-
-const LATER = ["Budget", "Venue", "Wedding day"];
+import { MainNav } from "@/components/MainNav";
 
 export default async function PlannerLayout({ children }: { children: React.ReactNode }) {
   const viewer = await requireViewer();
@@ -14,16 +13,7 @@ export default async function PlannerLayout({ children }: { children: React.Reac
           <Link href="/guests" className="font-display text-2xl font-medium">
             {process.env.COUPLE_NAMES || "Our wedding"}
           </Link>
-          <nav aria-label="Main" className="order-last flex w-full gap-5 overflow-x-auto text-sm sm:order-none sm:w-auto">
-            <Link href="/guests" className="border-b-2 border-gold-light py-2 font-semibold">
-              Guests
-            </Link>
-            {LATER.map((label) => (
-              <span key={label} className="whitespace-nowrap py-2 text-white/65" title="Coming in a later step">
-                {label}
-              </span>
-            ))}
-          </nav>
+          <MainNav />
           {viewer.email && (
             <form
               className="ml-auto"
@@ -39,7 +29,7 @@ export default async function PlannerLayout({ children }: { children: React.Reac
       </header>
       {isSample() && (
         <p className="border-b border-gold/50 bg-cream-deep px-4 py-2 text-center text-sm">
-          <strong>Sample data.</strong> Everyone here is made up, and your real sheet isn&apos;t connected.{" "}
+          <strong>Sample data.</strong> Everything here is made up, and your real sheet isn&apos;t connected.{" "}
           <Link href="/setup" className="font-semibold text-emerald underline underline-offset-2">
             Reset or try setup
           </Link>

@@ -1,5 +1,7 @@
-import { createHash, randomInt } from "node:crypto";
+import { createHash } from "node:crypto";
+import { newId } from "../ids";
 import { LOG_HEADERS, LOG_TAB, logOp, oneAtATime, type SaveResult } from "../sheet/safe-save";
+import { placeColumns } from "../sheet/columns";
 import { cellAt, columnOf, type Op, type SheetGateway, type Tab } from "../sheet/types";
 import {
   ADDED_GUEST_COLUMNS,
@@ -194,14 +196,6 @@ export function planSetup(tabs: Map<string, Tab>): SetupPlan {
   return plan;
 }
 
-const LETTERS = "23456789ABCDEFGHJKMNPQRSTVWXYZ"; // no lookalikes such as 0/O or 1/I/L
-export const newId = (prefix: "G" | "H") =>
-  `${prefix}-${Array.from({ length: 8 }, () => LETTERS[randomInt(LETTERS.length)]).join("")}`;
-
-/** First column with nothing in it, header or data, and nothing after it. */
-const firstFreeColumn = (tab: Tab) =>
-  Math.max(0, ...tab.cells.map((r) => r.findLastIndex((c) => c.value !== "" || c.formula) + 1));
-
 export function applySetup(
   gateway: SheetGateway,
   /** Guest row to household row, or null for "no household". */
@@ -229,23 +223,8 @@ export function applySetup(
       ops.push({ kind: "append", tab: SETTINGS_TAB, values: [MEALS_KEY, DEFAULT_MEALS.join(" | ")] });
     }
 
-    const placeColumns = (tab: Tab, wanted: string[]) => {
-      let free = firstFreeColumn(tab);
-      const at: Record<string, number> = {};
-      for (const c of wanted) {
-        const col = columnOf(tab, c);
-        at[c] = col >= 0 ? col : free;
-        if (col < 0) ops.push({ kind: "set", tab: tab.title, row: 0, col: free++, value: c });
-      }
-      // Sorting with a filter moves only the columns inside it, so it must cover these.
-      const end = Math.max(...Object.values(at)) + 1;
-      if (tab.filter && (tab.filter.range.endColumnIndex ?? Infinity) < end) {
-        ops.push({ kind: "extendFilter", tab: tab.title, endColumn: end });
-      }
-      return at;
-    };
-    const gc = placeColumns(g, ADDED_GUEST_COLUMNS);
-    const hc = placeColumns(h, [HOUSEHOLD_ID]);
+    const gc = placeColumns(ops, g, ADDED_GUEST_COLUMNS);
+    const hc = placeColumns(ops, h, [HOUSEHOLD_ID]);
 
     /** Only ever fills blank cells. */
     const fill = (tab: Tab, row: number, col: number, value: string) => {

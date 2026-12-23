@@ -6,8 +6,8 @@ Built with Next.js, TypeScript and Tailwind.
 | Step | Status |
 |---|---|
 | Foundation: login, safe saving, sample data | Built |
-| 1. Guests and RSVPs | Built, using sample data |
-| 2. Budget | Next |
+| 1. Guests and RSVPs | Built |
+| 2. Budget | Built |
 | 3. Venue layout | Planned |
 | 4. Wedding day plan | Planned |
 
@@ -51,6 +51,14 @@ Start with a **copy** of your sheet.
 5. Open the site and review the setup screen. Nothing is written until you confirm.
 
 Delete the downloaded key file once its values are in Vercel.
+
+## How the budget works
+
+- **Estimated** is your Budget column and **actual** is Quoted Cost. Until there's a quote, the estimate is used.
+- **Paid** adds up the payments marked Paid in the site's **Payments** tab.
+- The **final bill** is whatever is left after the payments already scheduled. Its date comes from "When is the final payment due?".
+- Payments due within 30 days show as upcoming. "Today" uses `TIME_ZONE`, which is Chicago unless you change it.
+- The site changes "Amount Paid to Date" only when you press the button to do so, and never if the cell holds a formula.
 
 ## How your sheet is protected
 

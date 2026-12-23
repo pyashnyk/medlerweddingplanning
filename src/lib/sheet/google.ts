@@ -1,6 +1,6 @@
 import "server-only";
 import { JWT } from "google-auth-library";
-import type { Cell, GridRange, Op, SheetGateway, Tab } from "./types";
+import type { Cell, CellInput, GridRange, Op, SheetGateway, Tab } from "./types";
 
 type Request = <T>(path: string, init?: { method: "POST"; data: unknown }) => Promise<T>;
 
@@ -13,16 +13,30 @@ type ApiSheet = {
   basicFilter?: { range: GridRange } & Record<string, unknown>;
   data?: {
     rowData?: {
-      values?: { formattedValue?: string; userEnteredValue?: { formulaValue?: string } }[];
+      values?: { formattedValue?: string; userEnteredValue?: { formulaValue?: string }; effectiveValue?: { numberValue?: number } }[];
     }[];
   }[];
 };
 
 const quote = (title: string) => `'${title.replace(/'/g, "''")}'`;
 // stringValue is stored literally, so typed text such as "=A1" can't become a formula.
-const text = (value: string) => ({
-  userEnteredValue: value === "" ? undefined : { stringValue: value },
-});
+// Numbers are stored as numbers, so your SUM formulas keep counting them.
+const FORMATS = {
+  date: { type: "DATE", pattern: "mmm d, yyyy" },
+  money: { type: "CURRENCY", pattern: '"$"#,##0.00' },
+};
+const toApi = (input: CellInput) => {
+  if (typeof input === "string") {
+    return { userEnteredValue: input === "" ? undefined : { stringValue: input } };
+  }
+  if (typeof input === "number") return { userEnteredValue: { numberValue: input } };
+  return {
+    userEnteredValue: { numberValue: input.num },
+    userEnteredFormat: { numberFormat: FORMATS[input.format] },
+  };
+};
+const fieldsFor = (inputs: CellInput[]) =>
+  inputs.some((i) => typeof i === "object") ? "userEnteredValue,userEnteredFormat.numberFormat" : "userEnteredValue";
 
 export class GoogleSheetGateway implements SheetGateway {
   constructor(private request: Request) {}
@@ -62,7 +76,7 @@ export class GoogleSheetGateway implements SheetGateway {
 
     const params = new URLSearchParams({
       fields:
-        "sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),basicFilter,data(rowData(values(formattedValue,userEnteredValue))))",
+        "sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),basicFilter,data(rowData(values(formattedValue,userEnteredValue,effectiveValue))))",
     });
     for (const s of present) params.append("ranges", quote(s.properties.title));
     const res = await this.request<{ sheets: ApiSheet[] }>(`?${params}`);
@@ -71,6 +85,7 @@ export class GoogleSheetGateway implements SheetGateway {
       const cells: Cell[][] = (s.data?.[0]?.rowData ?? []).map((row) =>
         (row.values ?? []).map((c) => ({
           value: c.formattedValue ?? "",
+          ...(c.effectiveValue?.numberValue !== undefined ? { num: c.effectiveValue.numberValue } : {}),
           ...(c.userEnteredValue?.formulaValue ? { formula: c.userEnteredValue.formulaValue } : {}),
         })),
       );
@@ -120,7 +135,7 @@ export class GoogleSheetGateway implements SheetGateway {
         requests.push({
           updateCells: {
             start: { sheetId, rowIndex: 0, columnIndex: 0 },
-            rows: [{ values: op.headers.map(text) }],
+            rows: [{ values: op.headers.map(toApi) }],
             fields: "userEnteredValue",
           },
         });
@@ -134,14 +149,14 @@ export class GoogleSheetGateway implements SheetGateway {
         requests.push({
           updateCells: {
             start: { sheetId, rowIndex: op.row, columnIndex: op.col },
-            rows: [{ values: [text(op.value)] }],
-            fields: "userEnteredValue",
+            rows: [{ values: [toApi(op.value)] }],
+            fields: fieldsFor([op.value]),
           },
         });
       } else if (op.kind === "append") {
         ensureColumns(sheet, op.values.length);
         requests.push({
-          appendCells: { sheetId, rows: [{ values: op.values.map(text) }], fields: "userEnteredValue" },
+          appendCells: { sheetId, rows: [{ values: op.values.map(toApi) }], fields: fieldsFor(op.values) },
         });
       } else if (sheet.basicFilter) {
         ensureColumns(sheet, op.endColumn);

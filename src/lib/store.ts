@@ -1,7 +1,11 @@
 import "server-only";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { BUDGET_TAB } from "./budget/model";
+import { rawBudgetTabs } from "./budget/sample";
+import { applyBudgetSetup, BUDGET_SETUP_TABS, planBudget } from "./budget/setup";
 import { readConfig } from "./config";
+import { today } from "./dates";
 import { FIELD_COLUMNS, GUEST_TAB } from "./guests/model";
 import { rawSampleTabs, SAMPLE_REPLIES } from "./guests/sample";
 import { applySetup, planSetup, SETUP_TABS } from "./guests/setup";
@@ -20,13 +24,25 @@ const persist = (tabs: Tab[]) => {
   writeFileSync(FILE, JSON.stringify(tabs));
 };
 
+const rawTabs = () => [...rawSampleTabs(), ...rawBudgetTabs(today())];
+
 async function seededSample(): Promise<MemoryGateway> {
-  const gateway = new MemoryGateway(rawSampleTabs(), persist);
+  const gateway = new MemoryGateway(rawTabs(), persist);
   const plan = planSetup(await gateway.read(SETUP_TABS));
   await applySetup(
     gateway,
     Object.fromEntries(plan.matches.map((m) => [m.row, m.householdRow])),
     plan.fingerprint,
+    "Sample data",
+  );
+  const budget = planBudget(await gateway.read(BUDGET_SETUP_TABS));
+  await applyBudgetSetup(
+    gateway,
+    {
+      paid: Object.fromEntries(budget.newLines.map((l) => [l.row, true])),
+      links: Object.fromEntries(budget.links.map((l) => [l.row, l.lineRow])),
+    },
+    budget.fingerprint,
     "Sample data",
   );
   const guests = (await gateway.read([GUEST_TAB])).get(GUEST_TAB)!;
@@ -50,7 +66,9 @@ async function seededSample(): Promise<MemoryGateway> {
 
 async function openSample(): Promise<MemoryGateway> {
   if (!process.env.VERCEL && existsSync(FILE)) {
-    return new MemoryGateway(JSON.parse(readFileSync(FILE, "utf8")) as Tab[], persist);
+    const tabs = JSON.parse(readFileSync(FILE, "utf8")) as Tab[];
+    // Sample files saved before Budget existed are replaced.
+    if (tabs.some((t) => t.title === BUDGET_TAB)) return new MemoryGateway(tabs, persist);
   }
   return seededSample();
 }
@@ -69,7 +87,7 @@ export async function resetSample(kind: "ready" | "raw"): Promise<void> {
   if (kind === "ready") {
     holder.sampleGateway = seededSample();
   } else {
-    const gateway = new MemoryGateway(rawSampleTabs(), persist);
+    const gateway = new MemoryGateway(rawTabs(), persist);
     persist([...gateway.tabs.values()]);
     holder.sampleGateway = Promise.resolve(gateway);
   }

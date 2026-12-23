@@ -1,4 +1,6 @@
-import { cellAt, columnOf, type Op, type SheetGateway, type Tab } from "./types";
+import { formatDay, serialToIso } from "../dates";
+import { money } from "../money";
+import { cellAt, columnOf, exact, exactInput, type Cell, type CellInput, type Op, type SheetGateway, type Tab } from "./types";
 
 export const LOG_TAB = "Site Change Log";
 export const LOG_HEADERS = ["Time (UTC)", "Who", "Tab", "ID", "Column", "Before", "After"];
@@ -11,15 +13,20 @@ export type Edit = {
   column: string;
   /** What the person was looking at when they made the change. */
   from: string;
-  to: string;
+  to: CellInput;
+  /** For amounts and dates: "from" is the exact number rather than the shown text. */
+  numeric?: boolean;
 };
 
-export type Conflict = { id: string; column: string; theirs: string; yours: string };
+export type Conflict = { id: string; column: string; theirs: string; yours: string; theirsExact: string };
 
 export type SaveResult =
   | { ok: true; warning?: string }
   | { ok: false; reason: "conflict"; conflicts: Conflict[]; message: string }
   | { ok: false; reason: "blocked"; message: string };
+
+const current = (edit: Edit, cell: Cell) => (edit.numeric ? exact(cell) : cell.value);
+const wanted = (edit: Edit) => (typeof edit.to === "string" && !edit.numeric ? edit.to : exactInput(edit.to));
 
 const blocked = (message: string): SaveResult => ({ ok: false, reason: "blocked", message });
 
@@ -28,6 +35,14 @@ export function rowsWithId(tab: Tab, idColumn: string, id: string): number[] {
   if (col < 0 || !id) return [];
   return tab.cells.flatMap((r, i) => (i > 0 && r[col]?.value.trim() === id ? [i] : []));
 }
+
+/** Readable text for the change log. */
+export const shown = (input: CellInput): string =>
+  typeof input === "string"
+    ? input
+    : typeof input === "object" && input.format === "date"
+      ? formatDay(serialToIso(input.num))
+      : money(typeof input === "number" ? input : input.num);
 
 export function logOp(who: string, tab: string, id: string, column: string, before: string, after: string): Op {
   return {
@@ -76,14 +91,14 @@ export function saveEdits(gateway: SheetGateway, edits: Edit[], who: string): Pr
       if (cell.formula) {
         return blocked(`"${edit.column}" for ${edit.id} holds a formula, so the site won't overwrite it.`);
       }
-      if (cell.value === edit.to) continue;
-      if (cell.value !== edit.from) {
-        conflicts.push({ id: edit.id, column: edit.column, theirs: cell.value, yours: edit.to });
+      if (current(edit, cell) === wanted(edit)) continue;
+      if (current(edit, cell) !== edit.from) {
+        conflicts.push({ id: edit.id, column: edit.column, theirs: cell.value, yours: wanted(edit), theirsExact: exact(cell) });
         continue;
       }
       changed.push(edit);
       ops.push({ kind: "set", tab: edit.tab, row, col, value: edit.to });
-      ops.push(logOp(who, edit.tab, edit.id, edit.column, cell.value, edit.to));
+      ops.push(logOp(who, edit.tab, edit.id, edit.column, cell.value, shown(edit.to)));
     }
 
     if (conflicts.length) {
@@ -102,7 +117,7 @@ export function saveEdits(gateway: SheetGateway, edits: Edit[], who: string): Pr
     const wrong = changed.filter((e) => {
       const tab = after.get(e.tab);
       const rows = tab ? rowsWithId(tab, e.idColumn, e.id) : [];
-      return rows.length !== 1 || cellAt(tab!, rows[0]!, columnOf(tab!, e.column)).value !== e.to;
+      return rows.length !== 1 || current(e, cellAt(tab!, rows[0]!, columnOf(tab!, e.column))) !== wanted(e);
     });
     return wrong.length === 0
       ? { ok: true }

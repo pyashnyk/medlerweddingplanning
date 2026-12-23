@@ -1,4 +1,13 @@
-export type Cell = { value: string; formula?: string };
+export type Cell = {
+  /** What the sheet shows, such as "$1,200.00". */
+  value: string;
+  /** The underlying number, when there is one. Dates are day counts. */
+  num?: number;
+  formula?: string;
+};
+
+/** Text, a plain number, or a number that also sets how the cell is shown. */
+export type CellInput = string | number | { num: number; format: "date" | "money" };
 
 export type Tab = {
   title: string;
@@ -20,8 +29,8 @@ export type GridRange = {
 };
 
 export type Op =
-  | { kind: "set"; tab: string; row: number; col: number; value: string }
-  | { kind: "append"; tab: string; values: string[] }
+  | { kind: "set"; tab: string; row: number; col: number; value: CellInput }
+  | { kind: "append"; tab: string; values: CellInput[] }
   | { kind: "addTab"; tab: string; headers: string[] }
   | { kind: "extendFilter"; tab: string; endColumn: number };
 
@@ -35,14 +44,19 @@ export interface SheetGateway {
 export const cellAt = (tab: Tab, row: number, col: number): Cell =>
   tab.cells[row]?.[col] ?? { value: "" };
 
+/** Compares numbers by their exact amount, not by how they're rounded on screen. */
+export const exact = (cell: Cell): string => (cell.num === undefined ? cell.value.trim() : String(cell.num));
+export const exactInput = (input: CellInput): string =>
+  typeof input === "string" ? input.trim() : String(typeof input === "number" ? input : input.num);
+
 /** Columns are always found by header name, so moving them is safe. */
 export function columnOf(tab: Tab, header: string): number {
   const want = header.trim().toLowerCase();
   return (tab.cells[0] ?? []).findIndex((c) => c.value.trim().toLowerCase() === want);
 }
 
-export function rowValues(tab: Tab, valuesByHeader: Record<string, string>): string[] {
-  const out: string[] = [];
+export function rowValues(tab: Tab, valuesByHeader: Record<string, CellInput>): CellInput[] {
+  const out: CellInput[] = [];
   for (const [header, value] of Object.entries(valuesByHeader)) {
     const col = columnOf(tab, header);
     if (col < 0) throw new Error(`The "${tab.title}" tab has no "${header}" column.`);

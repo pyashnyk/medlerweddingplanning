@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { saveGuests, type GuestEdit } from "@/app/actions";
 import { readRsvp, RSVPS, totals, type Field, type Guest, type GuestData, type Rsvp } from "@/lib/guests/model";
 import { AddGuest } from "./AddGuest";
 import { GuestRow } from "./GuestRow";
 import { MealChoices } from "./MealChoices";
 import { TotalsPanel } from "./TotalsPanel";
+import { useReady } from "./useReady";
 
 export type RowConflict = { field: Field; theirs: string; yours: string };
 const COLUMN_FIELD: Record<string, Field> = {
@@ -16,15 +17,12 @@ const COLUMN_FIELD: Record<string, Field> = {
   "Dietary Needs": "dietary",
   "Household ID": "householdId",
 };
-const noSubscription = () => () => {};
 const status = (g: Guest): Rsvp => readRsvp(g.rsvp) ?? "Pending";
 
 export function GuestList({ data }: { data: GuestData }) {
   const router = useRouter();
   const [saving, start] = useTransition();
-  // False until the page's scripts are running. A tap before then would look
-  // selected without being saved, so the controls stay disabled.
-  const ready = useSyncExternalStore(noSubscription, () => true, () => false);
+  const ready = useReady();
   const [drafts, setDrafts] = useState<Record<string, Partial<Record<Field, string>>>>({});
   const [conflicts, setConflicts] = useState<Record<string, RowConflict[]>>({});
   const [notice, setNotice] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);

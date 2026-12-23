@@ -2,6 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { requireViewer } from "@/lib/access";
+import {
+  BUDGET_ID,
+  BUDGET_TAB,
+  LINE_COLUMNS,
+  PAYMENT_TAB,
+  PAYMENT_TYPES,
+  STATUSES,
+  type LineField,
+  type PaymentType,
+  type Status,
+} from "@/lib/budget/model";
+import { addPayment, type NewPayment } from "@/lib/budget/payments";
+import { applyBudgetSetup, type BudgetChoices } from "@/lib/budget/setup";
+import { isIsoDay, isoToSerial, today } from "@/lib/dates";
 import { addGuest, type NewGuest } from "@/lib/guests/add";
 import {
   FIELD_COLUMNS,
@@ -15,7 +29,7 @@ import {
   type Field,
 } from "@/lib/guests/model";
 import { applySetup } from "@/lib/guests/setup";
-import { saveEdits, rowsWithId, type SaveResult } from "@/lib/sheet/safe-save";
+import { saveEdits, rowsWithId, type Edit, type SaveResult } from "@/lib/sheet/safe-save";
 import { getGateway, resetSample } from "@/lib/store";
 
 export type GuestEdit = { id: string; field: Field; from: string; to: string };
@@ -110,4 +124,104 @@ export async function resetSampleData(kind: "ready" | "raw"): Promise<void> {
   await requireViewer();
   await resetSample(kind === "raw" ? "raw" : "ready");
   revalidatePath("/", "layout");
+}
+
+const isAmount = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 10_000_000 && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;
+const isDayOrNull = (v: unknown): v is string | null => v === null || isIsoDay(v);
+const dayInput = (v: string | null) => (v ? ({ num: isoToSerial(v), format: "date" } as const) : "");
+
+export type LineEdit = { field: LineField; from: string; to: number | string | null };
+
+export async function saveLine(id: string, edits: LineEdit[]): Promise<SaveResult> {
+  const viewer = await requireViewer();
+  if (!isText(id, 40) || !Array.isArray(edits) || !edits.length || edits.length > 4) return invalid("Nothing to save.");
+  const out: Edit[] = [];
+  for (const e of edits) {
+    if (!isText(e?.from, 5000) || !Object.hasOwn(LINE_COLUMNS, e.field)) return invalid("That change isn't valid.");
+    const date = e.field === "finalDue";
+    if (date ? !isDayOrNull(e.to) : e.to !== null && !isAmount(e.to)) return invalid("Check the amounts and dates.");
+    out.push({
+      tab: BUDGET_TAB,
+      idColumn: BUDGET_ID,
+      id,
+      column: LINE_COLUMNS[e.field],
+      from: e.from,
+      to: date ? dayInput(e.to as string | null) : ((e.to as number | null) ?? ""),
+      numeric: true,
+    });
+  }
+  return attempt(async () => saveEdits(await getGateway(), out, viewer.name));
+}
+
+export type PaymentEdit =
+  | { field: "type"; from: string; to: PaymentType }
+  | { field: "status"; from: string; to: Status }
+  | { field: "notes"; from: string; to: string }
+  | { field: "amount"; from: string; to: number }
+  | { field: "due" | "paidOn"; from: string; to: string | null };
+const PAYMENT_COLUMNS = {
+  type: "Type",
+  status: "Status",
+  notes: "Notes",
+  amount: "Amount",
+  due: "Due Date",
+  paidOn: "Paid Date",
+};
+
+export async function savePayment(id: string, edits: PaymentEdit[]): Promise<SaveResult> {
+  const viewer = await requireViewer();
+  if (!isText(id, 40) || !Array.isArray(edits) || !edits.length || edits.length > 6) return invalid("Nothing to save.");
+  const out: Edit[] = [];
+  for (const e of edits) {
+    if (!isText(e?.from, 5000) || !Object.hasOwn(PAYMENT_COLUMNS, e.field)) return invalid("That change isn't valid.");
+    const ok =
+      e.field === "amount"
+        ? isAmount(e.to) && e.to > 0
+        : e.field === "due" || e.field === "paidOn"
+          ? isDayOrNull(e.to)
+          : e.field === "type"
+            ? (PAYMENT_TYPES as readonly string[]).includes(e.to)
+            : e.field === "status"
+              ? (STATUSES as readonly string[]).includes(e.to)
+              : isText(e.to);
+    if (!ok) return invalid("Check the payment's amount and dates.");
+    const isDate = e.field === "due" || e.field === "paidOn";
+    out.push({
+      tab: PAYMENT_TAB,
+      idColumn: "Payment ID",
+      id,
+      column: PAYMENT_COLUMNS[e.field],
+      from: e.from,
+      to: isDate ? dayInput(e.to as string | null) : (e.to as string | number),
+      numeric: isDate || e.field === "amount",
+    });
+  }
+  return attempt(async () => saveEdits(await getGateway(), out, viewer.name));
+}
+
+export async function createPayment(p: NewPayment): Promise<SaveResult> {
+  const viewer = await requireViewer();
+  if (
+    !isText(p?.lineId, 40) ||
+    !PAYMENT_TYPES.includes(p.type) ||
+    !isAmount(p.amount) ||
+    p.amount === 0 ||
+    !["Due", "Paid"].includes(p.status) ||
+    !isDayOrNull(p.due) ||
+    !isDayOrNull(p.paidOn) ||
+    !isText(p.notes) ||
+    (p.expectFinalBill !== undefined && !isAmount(p.expectFinalBill))
+  ) {
+    return invalid("Check the payment's amount and dates.");
+  }
+  return attempt(async () => addPayment(await getGateway(), p, today(), viewer.name));
+}
+
+export async function runBudgetSetup(choices: BudgetChoices, fingerprint: string): Promise<SaveResult> {
+  const viewer = await requireViewer();
+  if (!choices || typeof choices.paid !== "object" || typeof choices.links !== "object" || !isText(fingerprint, 64)) {
+    return invalid("Reload and try again.");
+  }
+  return attempt(async () => applyBudgetSetup(await getGateway(), choices, fingerprint, viewer.name));
 }

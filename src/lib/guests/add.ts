@@ -1,7 +1,7 @@
+import { newId } from "../ids";
 import { LOG_TAB, logOp, oneAtATime, type SaveResult } from "../sheet/safe-save";
 import { rowValues, type Op, type SheetGateway } from "../sheet/types";
 import { GUEST_TAB, HOUSEHOLD_ID, HOUSEHOLD_NAME, HOUSEHOLD_TAB, isSetUp, readGuestData, SETTINGS_TAB } from "./model";
-import { newId } from "./setup";
 
 export type NewGuest = {
   name: string;

@@ -1,4 +1,15 @@
-import type { Op, SheetGateway, Tab } from "./types";
+import { formatDay, serialToIso } from "../dates";
+import { money } from "../money";
+import type { Cell, CellInput, Op, SheetGateway, Tab } from "./types";
+
+export function toCell(input: CellInput): Cell {
+  if (typeof input === "string") return { value: input };
+  if (typeof input === "number") return { value: money(input), num: input };
+  return {
+    value: input.format === "money" ? money(input.num) : formatDay(serialToIso(input.num)),
+    num: input.num,
+  };
+}
 
 /** Stands in for Google Sheets with made-up data. Behaves the same way. */
 export class MemoryGateway implements SheetGateway {
@@ -34,11 +45,11 @@ export class MemoryGateway implements SheetGateway {
       const tab = next.get(op.tab);
       if (!tab) throw new Error(`The "${op.tab}" tab was not found.`);
       if (op.kind === "append") {
-        tab.cells.push(op.values.map((value) => ({ value })));
+        tab.cells.push(Array.from(op.values, (v) => toCell(v ?? "")));
       } else if (op.kind === "set") {
         const row = (tab.cells[op.row] ??= []);
         while (row.length < op.col) row.push({ value: "" });
-        row[op.col] = { value: op.value };
+        row[op.col] = toCell(op.value);
       } else if (tab.filter) {
         tab.filter.range.endColumnIndex = op.endColumn;
       }
