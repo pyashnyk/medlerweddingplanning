@@ -25,8 +25,7 @@ export function DueList({
     { when: "undated", title: "No due date yet", tone: "border-cream-deep bg-white", head: "text-ink-soft" },
   ] as const;
   return (
-    <section className="mt-10" aria-label="Payments due">
-      <h2 className="font-display text-3xl font-medium text-emerald">Payments due</h2>
+    <>
       {dues.length === 0 && <p className="mt-2">Nothing is due.</p>}
       {groups.map((g) => {
         const items = dues.filter((d) => d.when === g.when);
@@ -45,7 +44,7 @@ export function DueList({
           </div>
         );
       })}
-    </section>
+    </>
   );
 }
 

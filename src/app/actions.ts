@@ -154,6 +154,29 @@ export async function saveLine(id: string, edits: LineEdit[]): Promise<SaveResul
   return attempt(async () => saveEdits(await getGateway(), out, viewer.name));
 }
 
+export async function saveDueDates(edits: { id: string; from: string; to: string | null }[]): Promise<SaveResult> {
+  const viewer = await requireViewer();
+  if (!Array.isArray(edits) || !edits.length || edits.length > 100) return invalid("Nothing to save.");
+  if (!edits.every((e) => isText(e?.id, 40) && isText(e.from, 5000) && isDayOrNull(e.to))) {
+    return invalid("Check the dates.");
+  }
+  return attempt(async () =>
+    saveEdits(
+      await getGateway(),
+      edits.map((e) => ({
+        tab: BUDGET_TAB,
+        idColumn: BUDGET_ID,
+        id: e.id,
+        column: LINE_COLUMNS.finalDue,
+        from: e.from,
+        to: dayInput(e.to),
+        numeric: true,
+      })),
+      viewer.name,
+    ),
+  );
+}
+
 export type PaymentEdit =
   | { field: "type"; from: string; to: PaymentType }
   | { field: "status"; from: string; to: Status }

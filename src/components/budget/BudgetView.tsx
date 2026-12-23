@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { UPCOMING_DAYS, type BudgetData, type Line } from "@/lib/budget/model";
 import { money } from "@/lib/money";
 import { useReady } from "../useReady";
+import { DueDates } from "./DueDates";
 import { DueList } from "./DueList";
 import { LineRow } from "./LineRow";
 
@@ -12,6 +13,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
   const router = useRouter();
   const ready = useReady();
   const [by, setBy] = useState<"category" | "vendor">("category");
+  const [dating, setDating] = useState(false);
   const [notice, setNotice] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
 
   useEffect(() => {
@@ -94,7 +96,27 @@ export function BudgetView({ data }: { data: BudgetData }) {
         </details>
       )}
 
-      <DueList dues={data.dues} today={data.today} upcomingDays={UPCOMING_DAYS} onNotice={setNotice} />
+      <section className="mt-10" aria-label="Payments due">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-3xl font-medium text-emerald">Payments due</h2>
+          {!dating && (
+            <button className="btn btn-primary" onClick={() => setDating(true)}>
+              Enter due dates
+            </button>
+          )}
+        </div>
+        {dating && (
+          <DueDates
+            lines={lines}
+            onCancel={() => setDating(false)}
+            onDone={(text) => {
+              setDating(false);
+              setNotice({ tone: "ok", text });
+            }}
+          />
+        )}
+        <DueList dues={data.dues} today={data.today} upcomingDays={UPCOMING_DAYS} onNotice={setNotice} />
+      </section>
 
       <section className="mt-12" aria-label="All costs">
         <div className="flex flex-wrap items-center justify-between gap-3">
