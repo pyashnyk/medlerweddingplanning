@@ -249,3 +249,34 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
     today,
   };
 }
+
+export type Bill = {
+  lineId: string;
+  name: string;
+  vendors: string[];
+  /** Everything still unpaid for this category. */
+  amount: number;
+  /** Set by whichever part is most urgent. */
+  when: Due["when"];
+  /** In the order they'd be paid, with the final bill last. */
+  parts: [Due, ...Due[]];
+};
+const URGENCY: Due["when"][] = ["overdue", "upcoming", "later", "undated"];
+
+/** One bill per category, so a deposit and its balance show as a single line. */
+export function toBills(dues: Due[]): Bill[] {
+  const byLine = new Map<string, Due[]>();
+  for (const d of dues) byLine.set(d.lineId, [...(byLine.get(d.lineId) ?? []), d]);
+  return [...byLine.values()].map((group) => {
+    const parts = [...group.filter((d) => d.payment), ...group.filter((d) => !d.payment)] as [Due, ...Due[]];
+    const { lineId, name, vendors } = parts[0];
+    return {
+      lineId,
+      name,
+      vendors,
+      amount: cents(parts.reduce((t, d) => t + d.amount, 0)),
+      when: URGENCY.find((w) => parts.some((d) => d.when === w))!,
+      parts,
+    };
+  });
+}

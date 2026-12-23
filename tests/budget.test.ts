@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BUDGET_TAB, isBudgetSetUp, PAYMENT_TAB, readBudget, VENDOR_TAB, type Line } from "@/lib/budget/model";
+import { BUDGET_TAB, isBudgetSetUp, PAYMENT_TAB, readBudget, toBills, VENDOR_TAB, type Line } from "@/lib/budget/model";
 import { addPayment } from "@/lib/budget/payments";
 import { rawBudgetTabs } from "@/lib/budget/sample";
 import { applyBudgetSetup, BUDGET_SETUP_TABS, importPayments, planBudget } from "@/lib/budget/setup";
@@ -131,6 +131,29 @@ describe("totals and due dates", () => {
     expect(line("Florals")).toMatchObject({ remaining: 2750, finalBill: 1375 });
     const dues = data().dues.filter((d) => d.name === "Florals");
     expect(dues.map((d) => d.amount)).toEqual([1375, 1375]);
+  });
+  it("shows a deposit and its balance as one bill, then only the balance", async () => {
+    const bill = () => toBills(data().dues).filter((b) => b.name === "Florals");
+    expect(bill()).toHaveLength(1);
+    expect(bill()[0]).toMatchObject({ amount: 2750, when: "later" });
+    expect(bill()[0]!.parts.map((p) => p.type)).toEqual(["Deposit", "Final bill"]);
+    const p = line("Florals").payments[0]!;
+    const edit = { tab: PAYMENT_TAB, idColumn: "Payment ID", id: p.id };
+    await saveEdits(
+      gw,
+      [
+        { ...edit, column: "Status", from: "Due", to: "Paid" },
+        { ...edit, column: "Amount", from: p.amount.exact, to: 1000, numeric: true },
+      ],
+      "T",
+    );
+    expect(bill()[0]).toMatchObject({ amount: 1750 });
+    expect(bill()[0]!.parts).toHaveLength(1);
+  });
+  it("places a bill by its most urgent part", () => {
+    const [florals] = toBills(data(addDays(NOW, 61)).dues).filter((b) => b.name === "Florals");
+    expect(florals!.when).toBe("overdue");
+    expect(toBills(data().dues).reduce((t, b) => t + b.amount, 0)).toBe(data().dues.reduce((t, d) => t + d.amount, 0));
   });
   it("sorts payments into overdue, upcoming, later and undated", () => {
     const when = (name: string, now = NOW) => data(now).dues.find((d) => d.name === name && !d.payment)?.when;
