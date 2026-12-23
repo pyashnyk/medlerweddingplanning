@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { signOut } from "@/auth";
 import { requireViewer } from "@/lib/access";
 import { isSample } from "@/lib/store";
 import { MainNav } from "@/components/MainNav";
+import { SignOut } from "@/components/SignOut";
 
 export default async function PlannerLayout({ children }: { children: React.ReactNode }) {
   const viewer = await requireViewer();
@@ -14,17 +14,7 @@ export default async function PlannerLayout({ children }: { children: React.Reac
             {process.env.COUPLE_NAMES || "Our wedding"}
           </Link>
           <MainNav />
-          {viewer.email && (
-            <form
-              className="ml-auto"
-              action={async () => {
-                "use server";
-                await signOut({ redirectTo: "/login" });
-              }}
-            >
-              <button className="min-h-10 text-sm text-white/85 underline underline-offset-4">Sign out</button>
-            </form>
-          )}
+          {viewer.email && <SignOut />}
         </div>
       </header>
       {isSample() && (

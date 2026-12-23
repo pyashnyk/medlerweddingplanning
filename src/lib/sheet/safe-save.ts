@@ -1,5 +1,4 @@
-import { formatDay, serialToIso } from "../dates";
-import { money } from "../money";
+import { shown } from "./shown";
 import { cellAt, columnOf, exact, exactInput, type Cell, type CellInput, type Op, type SheetGateway, type Tab } from "./types";
 
 export const LOG_TAB = "Site Change Log";
@@ -35,14 +34,6 @@ export function rowsWithId(tab: Tab, idColumn: string, id: string): number[] {
   if (col < 0 || !id) return [];
   return tab.cells.flatMap((r, i) => (i > 0 && r[col]?.value.trim() === id ? [i] : []));
 }
-
-/** Readable text for the change log. */
-export const shown = (input: CellInput): string =>
-  typeof input === "string"
-    ? input
-    : typeof input === "object" && input.format === "date"
-      ? formatDay(serialToIso(input.num))
-      : money(typeof input === "number" ? input : input.num);
 
 export function logOp(who: string, tab: string, id: string, column: string, before: string, after: string): Op {
   return {

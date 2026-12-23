@@ -23,6 +23,8 @@ const quote = (title: string) => `'${title.replace(/'/g, "''")}'`;
 // Numbers are stored as numbers, so your SUM formulas keep counting them.
 const FORMATS = {
   date: { type: "DATE", pattern: "mmm d, yyyy" },
+  count: { type: "NUMBER", pattern: "0.##" },
+  time: { type: "TIME", pattern: "h:mm am/pm" },
   money: { type: "CURRENCY", pattern: '"$"#,##0.00' },
 };
 const toApi = (input: CellInput) => {

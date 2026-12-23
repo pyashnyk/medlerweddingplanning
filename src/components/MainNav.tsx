@@ -7,8 +7,8 @@ const PAGES = [
   { href: "/guests", label: "Guests" },
   { href: "/budget", label: "Budget" },
   { href: "/venue", label: "Venue" },
+  { href: "/wedding-day", label: "Wedding day" },
 ];
-const LATER = ["Wedding day"];
 
 export function MainNav() {
   const path = usePathname();
@@ -21,17 +21,12 @@ export function MainNav() {
             key={p.href}
             href={p.href}
             aria-current={here ? "page" : undefined}
-            className={`border-b-2 py-2 ${here ? "border-gold-light font-semibold" : "border-transparent"}`}
+            className={`whitespace-nowrap border-b-2 py-2 ${here ? "border-gold-light font-semibold" : "border-transparent"}`}
           >
             {p.label}
           </Link>
         );
       })}
-      {LATER.map((label) => (
-        <span key={label} className="whitespace-nowrap py-2 text-white/65" title="Coming in a later step">
-          {label}
-        </span>
-      ))}
     </nav>
   );
 }

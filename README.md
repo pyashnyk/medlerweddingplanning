@@ -9,7 +9,7 @@ Built with Next.js, TypeScript and Tailwind.
 | 1. Guests and RSVPs | Built |
 | 2. Budget | Built |
 | 3. Venue layout | Built |
-| 4. Wedding day plan | Planned |
+| 4. Wedding day plan | Built |
 
 ## Run it on your computer
 
@@ -66,6 +66,13 @@ Delete the downloaded key file once its values are in Vercel.
 - Positions are in feet from the room's top-left corner. Seats are linked by Guest ID.
 - Rooms were traced from the venue's drawing and are approximate until you enter real measurements under **Room sizes**.
 - Archiving a layout hides it from the site. Its tab stays in the sheet.
+
+## How the wedding day works
+
+- Events, music and contacts are in the **Wedding Day**, **Wedding Music** and **Wedding Contacts** tabs.
+- Times before 4 AM count as the end of the night. Events need a length before overlaps can be spotted.
+- **Phone view** (`/day`) keeps a copy on each phone that opens it, so it works without signal. Open it again after changing the plan. Signing out removes the copy.
+- **Print schedule** never includes the budget or guest list. Contacts are left off unless you tick the box.
 
 ## How your sheet is protected
 

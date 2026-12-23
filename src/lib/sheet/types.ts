@@ -7,7 +7,7 @@ export type Cell = {
 };
 
 /** Text, a plain number, or a number that also sets how the cell is shown. */
-export type CellInput = string | number | { num: number; format: "date" | "money" };
+export type CellInput = string | number | { num: number; format: "date" | "money" | "time" | "count" };
 
 export type Tab = {
   title: string;
@@ -49,10 +49,12 @@ export interface SheetGateway {
 export const cellAt = (tab: Tab, row: number, col: number): Cell =>
   tab.cells[row]?.[col] ?? { value: "" };
 
+// Twelve digits is far finer than a cent or a second, and hides float noise.
+const digits = (n: number) => String(Number(n.toPrecision(12)));
 /** Compares numbers by their exact amount, not by how they're rounded on screen. */
-export const exact = (cell: Cell): string => (cell.num === undefined ? cell.value.trim() : String(cell.num));
+export const exact = (cell: Cell): string => (cell.num === undefined ? cell.value.trim() : digits(cell.num));
 export const exactInput = (input: CellInput): string =>
-  typeof input === "string" ? input.trim() : String(typeof input === "number" ? input : input.num);
+  typeof input === "string" ? input.trim() : digits(typeof input === "number" ? input : input.num);
 
 /** Columns are always found by header name, so moving them is safe. */
 export function columnOf(tab: Tab, header: string): number {

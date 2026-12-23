@@ -5,7 +5,8 @@ import { BUDGET_TAB } from "./budget/model";
 import { rawBudgetTabs } from "./budget/sample";
 import { applyBudgetSetup, BUDGET_SETUP_TABS, planBudget } from "./budget/setup";
 import { readConfig } from "./config";
-import { today } from "./dates";
+import { addRow, setUpDay } from "./day/store";
+import { addDays, today } from "./dates";
 import { FIELD_COLUMNS, GUEST_TAB } from "./guests/model";
 import { rawSampleTabs, SAMPLE_REPLIES } from "./guests/sample";
 import { readVenue, saveLayout, setUpVenue } from "./venue/store";
@@ -63,6 +64,15 @@ async function seededSample(): Promise<MemoryGateway> {
       }));
     }),
   );
+  await setUpDay(gateway, { date: addDays(today(), 120), place: "Larkspur Hall, 1 Example Street", ceremony: "16:30" }, "Sample data");
+  for (const [title, role, phone, email] of [
+    ["Nora Vale", "Bride", "(555) 010-0101", ""],
+    ["Theo Marsh", "Groom", "(555) 010-0102", ""],
+    ["Ari Bloom", "Photographer", "(555) 010-0103", "ari@example.com"],
+    ["Second Verse DJs", "DJ", "(555) 010-0104", "dj@example.com"],
+  ]) {
+    await addRow(gateway, "contact", { title: title!, role: role!, phone: phone!, email: email! }, "Sample data");
+  }
   await setUpVenue(gateway, "Sample data");
   const venue = await readVenue(gateway);
   const reception = venue.status === "ready" && venue.layouts.find((l) => l.name === "Reception");

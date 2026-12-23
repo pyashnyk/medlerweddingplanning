@@ -57,3 +57,7 @@
     transition: none !important;
   }
 }
+
+@page {
+  margin: 0.5in;
+}

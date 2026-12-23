@@ -1,14 +1,9 @@
-import { formatDay, serialToIso } from "../dates";
-import { money } from "../money";
+import { shown } from "./shown";
 import type { Cell, CellInput, Op, SheetGateway, Tab } from "./types";
 
 export function toCell(input: CellInput): Cell {
   if (typeof input === "string") return { value: input };
-  if (typeof input === "number") return { value: money(input), num: input };
-  return {
-    value: input.format === "money" ? money(input.num) : formatDay(serialToIso(input.num)),
-    num: input.num,
-  };
+  return { value: shown(input), num: typeof input === "number" ? input : input.num };
 }
 
 /** Stands in for Google Sheets with made-up data. Behaves the same way. */
