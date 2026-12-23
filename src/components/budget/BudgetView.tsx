@@ -132,7 +132,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
           </select>
         </div>
         <div className="mt-3 hidden grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_5rem] gap-3 border-b border-gold px-4 pb-2 text-right text-sm font-semibold lg:grid">
-          <span className="text-left">Category</span>
+          <span className="text-left">{by === "vendor" ? "Category" : "Vendor"}</span>
           <span>Estimated</span>
           <span>Actual</span>
           <span>Paid</span>
@@ -151,7 +151,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
             )}
             <ul className="divide-y divide-cream-deep bg-white">
               {g.lines.map((l) => (
-                <LineRow key={l.id} line={l} today={data.today} onNotice={setNotice} />
+                <LineRow key={l.id} line={l} today={data.today} underVendor={by === "vendor"} onNotice={setNotice} />
               ))}
             </ul>
           </div>

@@ -5,6 +5,7 @@ import { saveDueDates } from "@/app/actions";
 import type { Line } from "@/lib/budget/model";
 import { formatDay, readDay } from "@/lib/dates";
 import { money } from "@/lib/money";
+import { heading } from "./heading";
 import { settle } from "./save";
 
 /** One form for every category's final due date. */
@@ -64,8 +65,8 @@ export function DueDates({
         {rows.map((l) => (
           <li key={l.id} className="grid items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_8rem_12rem]">
             <div className="min-w-0">
-              <p className="break-words font-semibold">{l.name}</p>
-              {l.vendors.length > 0 && <p className="text-sm text-ink-soft">{l.vendors.join(", ")}</p>}
+              <p className="break-words font-semibold">{heading(l.name, l.vendors).title}</p>
+              <p className="text-sm text-ink-soft">{heading(l.name, l.vendors).sub ?? "No vendor yet"}</p>
               {newer[l.id] && <p className="text-sm text-burgundy">Now {newer[l.id]} in the sheet</p>}
               {l.finalDue.exact && !l.finalDue.value && (
                 <p className="text-sm text-burgundy">The sheet says &quot;{l.finalDue.exact}&quot;</p>

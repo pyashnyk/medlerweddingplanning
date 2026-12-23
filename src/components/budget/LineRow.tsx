@@ -5,11 +5,24 @@ import { saveLine } from "@/app/actions";
 import type { Line, Payment } from "@/lib/budget/model";
 import { formatDay } from "@/lib/dates";
 import { money } from "@/lib/money";
+import { heading } from "./heading";
 import { LineForm } from "./LineForm";
 import { PaymentForm } from "./PaymentForm";
 import { conflictText, settle, type Notify } from "./save";
 
-export function LineRow({ line: l, today, onNotice }: { line: Line; today: string; onNotice: Notify }) {
+export function LineRow({
+  line: l,
+  today,
+  underVendor,
+  onNotice,
+}: {
+  line: Line;
+  today: string;
+  /** True when a heading above already names the vendor. */
+  underVendor: boolean;
+  onNotice: Notify;
+}) {
+  const { title, sub } = underVendor ? { title: l.name, sub: null } : heading(l.name, l.vendors);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<"line" | "new" | string | null>(null);
   const over = l.quoted.value !== null && l.estimated.value !== null ? l.quoted.value - l.estimated.value : 0;
@@ -32,10 +45,10 @@ export function LineRow({ line: l, today, onNotice }: { line: Line; today: strin
     <li>
       <div className="grid grid-cols-2 items-center gap-x-3 gap-y-2 p-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_5rem]">
         <div className="col-span-2 min-w-0 lg:col-span-1">
-          <p className="break-words font-semibold">{l.name}</p>
+          <p className="break-words font-semibold">{title}</p>
           <p className="text-sm text-ink-soft">
             {[
-              l.vendors.join(", ") || "No vendor yet",
+              sub ?? (underVendor ? null : "No vendor yet"),
               l.finalDue.value && `final bill ${formatDay(l.finalDue.value)}`,
               over > 0 && `${money(over)} over estimate`,
             ]

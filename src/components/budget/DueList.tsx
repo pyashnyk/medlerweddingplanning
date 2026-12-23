@@ -5,6 +5,7 @@ import { createPayment, savePayment } from "@/app/actions";
 import type { Due } from "@/lib/budget/model";
 import { formatDay } from "@/lib/dates";
 import { money } from "@/lib/money";
+import { heading } from "./heading";
 import { conflictText, settle, type Notify } from "./save";
 
 export function DueList({
@@ -60,6 +61,8 @@ function DueRow({ due: d, today, onNotice }: { due: Due; today: string; onNotice
   const [paying, setPaying] = useState(false);
   const [paidOn, setPaidOn] = useState(today);
   const [busy, start] = useTransition();
+  const { title, sub } = heading(d.name, d.vendors);
+  const type = d.type.toLowerCase();
 
   const pay = () =>
     start(async () => {
@@ -92,10 +95,11 @@ function DueRow({ due: d, today, onNotice }: { due: Due; today: string; onNotice
     <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
       <div className="col-span-2 min-w-0 sm:col-span-1">
         <p className="break-words font-semibold">
-          {d.name} <span className="font-normal">{d.type.toLowerCase()}</span>
+          {title}
+          {!sub && <span className="font-normal"> {type}</span>}
         </p>
         <p className="text-sm text-ink-soft">
-          {[d.vendors.join(", "), d.due && `${formatDay(d.due)}, ${relative(d.due, today)}`].filter(Boolean).join(" · ")}
+          {[sub && `${sub} ${type}`, d.due && `${formatDay(d.due)}, ${relative(d.due, today)}`].filter(Boolean).join(" · ")}
         </p>
       </div>
       <p className="text-lg font-semibold tabular-nums">{money(d.amount)}</p>
