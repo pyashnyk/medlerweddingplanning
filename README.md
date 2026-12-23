@@ -11,6 +11,8 @@ Built with Next.js, TypeScript and Tailwind.
 | 3. Venue layout | Built |
 | 4. Wedding day plan | Built |
 
+The home page brings all four together, with one list of what needs attention.
+
 ## Run it on your computer
 
 Needs [Node.js](https://nodejs.org) 20.9 or newer.

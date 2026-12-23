@@ -13,7 +13,7 @@ export default async function PlannerLayout({ children }: { children: React.Reac
       <header className="relative overflow-hidden border-b-2 border-gold bg-emerald text-white">
         <HeaderVine />
         <div className="relative mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-6">
-          <Link href="/guests" className="font-display text-2xl font-semibold">
+          <Link href="/" className="font-display text-2xl font-semibold">
             {siteName()}
           </Link>
           <MainNav />

@@ -12,9 +12,9 @@ export default async function LoginPage({
   const config = readConfig(process.env);
   const { error } = await searchParams;
   if (!config.errors.length) {
-    if (!config.loginReady) redirect("/guests");
+    if (!config.loginReady) redirect("/");
     const session = await auth();
-    if (isAllowed(config, session?.user?.email)) redirect("/guests");
+    if (isAllowed(config, session?.user?.email)) redirect("/");
   }
 
   return (
@@ -45,7 +45,7 @@ export default async function LoginPage({
               className="mt-6"
               action={async () => {
                 "use server";
-                await signIn("google", { redirectTo: "/guests" });
+                await signIn("google", { redirectTo: "/" });
               }}
             >
               <button className="btn btn-primary w-full sm:max-w-sm">Sign in with Google</button>

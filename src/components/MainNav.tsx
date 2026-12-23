@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const PAGES = [
+  { href: "/", label: "Home" },
   { href: "/guests", label: "Guests" },
   { href: "/budget", label: "Budget" },
   { href: "/venue", label: "Venue" },
@@ -15,7 +16,7 @@ export function MainNav() {
   return (
     <nav aria-label="Main" className="order-last flex w-full gap-5 overflow-x-auto text-sm sm:order-none sm:w-auto">
       {PAGES.map((p) => {
-        const here = path.startsWith(p.href);
+        const here = p.href === "/" ? path === "/" : path.startsWith(p.href);
         return (
           <Link
             key={p.href}
