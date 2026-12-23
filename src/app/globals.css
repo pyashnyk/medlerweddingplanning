@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "@fontsource-variable/cormorant-garamond/index.css";
+@import "@fontsource-variable/figtree/index.css";
+
+@theme {
+  --color-emerald: #0e4d3a;
+  --color-emerald-deep: #0a3a2c;
+  --color-emerald-wash: #e4eee7;
+  --color-burgundy: #6e1a35;
+  --color-burgundy-wash: #f5e6ea;
+  --color-cream: #faf5ea;
+  --color-cream-deep: #efe6d3;
+  --color-gold: #b8923f;
+  --color-gold-light: #dfc48a;
+  --color-ink: #23302b;
+  --color-ink-soft: #586660;
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select:not(:disabled),
+  label:has(input[type="radio"]) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .field {
+    @apply min-h-10 w-full rounded border border-cream-deep bg-white px-3 text-base text-ink sm:text-sm;
+    border-color: #cfc4ab;
+  }
+  .field:disabled {
+    @apply border-cream-deep bg-cream text-ink-soft;
+  }
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center rounded border px-4 text-sm font-semibold disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply border-emerald bg-emerald text-white hover:bg-emerald-deep;
+  }
+  .btn-quiet {
+    @apply border-emerald/40 bg-white text-emerald hover:bg-emerald-wash;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

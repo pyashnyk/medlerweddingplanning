@@ -1,0 +1,77 @@
+import "server-only";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { readConfig } from "./config";
+import { FIELD_COLUMNS, GUEST_TAB } from "./guests/model";
+import { rawSampleTabs, SAMPLE_REPLIES } from "./guests/sample";
+import { applySetup, planSetup, SETUP_TABS } from "./guests/setup";
+import { GoogleSheetGateway } from "./sheet/google";
+import { MemoryGateway } from "./sheet/memory";
+import { cellAt, columnOf, type SheetGateway, type Tab } from "./sheet/types";
+
+const holder = globalThis as unknown as { sampleGateway?: Promise<MemoryGateway> };
+const FILE = join(process.cwd(), ".sample-data", "sheet.json");
+
+// Kept in a git-ignored file on your computer. Online, the disk is read-only,
+// so sample edits live in memory and reset now and then.
+const persist = (tabs: Tab[]) => {
+  if (process.env.VERCEL) return;
+  mkdirSync(join(process.cwd(), ".sample-data"), { recursive: true });
+  writeFileSync(FILE, JSON.stringify(tabs));
+};
+
+async function seededSample(): Promise<MemoryGateway> {
+  const gateway = new MemoryGateway(rawSampleTabs(), persist);
+  const plan = planSetup(await gateway.read(SETUP_TABS));
+  await applySetup(
+    gateway,
+    Object.fromEntries(plan.matches.map((m) => [m.row, m.householdRow])),
+    plan.fingerprint,
+    "Sample data",
+  );
+  const guests = (await gateway.read([GUEST_TAB])).get(GUEST_TAB)!;
+  const nameCol = columnOf(guests, "Name");
+  await gateway.apply(
+    guests.cells.flatMap((_, row) => {
+      const reply = SAMPLE_REPLIES[cellAt(guests, row, nameCol).value];
+      if (!reply) return [];
+      const [rsvp, meal = "", dietary = ""] = reply;
+      return Object.entries({ rsvp, meal, dietary }).map(([field, value]) => ({
+        kind: "set" as const,
+        tab: GUEST_TAB,
+        row,
+        col: columnOf(guests, FIELD_COLUMNS[field as keyof typeof FIELD_COLUMNS]),
+        value,
+      }));
+    }),
+  );
+  return gateway;
+}
+
+async function openSample(): Promise<MemoryGateway> {
+  if (!process.env.VERCEL && existsSync(FILE)) {
+    return new MemoryGateway(JSON.parse(readFileSync(FILE, "utf8")) as Tab[], persist);
+  }
+  return seededSample();
+}
+
+export const isSample = () => readConfig(process.env).source === "sample";
+
+export async function getGateway(): Promise<SheetGateway> {
+  const config = readConfig(process.env);
+  if (config.errors.length) throw new Error("The site's settings are incomplete.");
+  if (config.source === "sheet") return GoogleSheetGateway.fromEnv();
+  return (holder.sampleGateway ??= openSample());
+}
+
+export async function resetSample(kind: "ready" | "raw"): Promise<void> {
+  if (!isSample()) throw new Error("Only sample data can be reset.");
+  if (kind === "ready") {
+    holder.sampleGateway = seededSample();
+  } else {
+    const gateway = new MemoryGateway(rawSampleTabs(), persist);
+    persist([...gateway.tabs.values()]);
+    holder.sampleGateway = Promise.resolve(gateway);
+  }
+  await holder.sampleGateway;
+}
