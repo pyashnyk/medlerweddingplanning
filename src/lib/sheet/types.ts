@@ -31,10 +31,15 @@ export type GridRange = {
 export type Op =
   | { kind: "set"; tab: string; row: number; col: number; value: CellInput }
   | { kind: "append"; tab: string; values: CellInput[] }
-  | { kind: "addTab"; tab: string; headers: string[] }
+  | { kind: "addTab"; tab: string; headers: string[]; sheetId?: number }
+  /** Replaces everything below the header in the first `columns` columns. */
+  | { kind: "replaceRows"; tab: string; columns: number; rows: CellInput[][] }
+  | { kind: "renameTab"; tab: string; to: string }
   | { kind: "extendFilter"; tab: string; endColumn: number };
 
 export interface SheetGateway {
+  /** Every tab in the sheet. */
+  list(): Promise<{ title: string; sheetId: number }[]>;
   /** Always reads fresh. Tabs that don't exist are left out of the result. */
   read(titles: string[]): Promise<Map<string, Tab>>;
   /** Applies every operation, or none of them. Values are stored as plain text. */

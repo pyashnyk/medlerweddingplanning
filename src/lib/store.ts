@@ -8,6 +8,8 @@ import { readConfig } from "./config";
 import { today } from "./dates";
 import { FIELD_COLUMNS, GUEST_TAB } from "./guests/model";
 import { rawSampleTabs, SAMPLE_REPLIES } from "./guests/sample";
+import { readVenue, saveLayout, setUpVenue } from "./venue/store";
+import { assign } from "./venue/model";
 import { applySetup, planSetup, SETUP_TABS } from "./guests/setup";
 import { GoogleSheetGateway } from "./sheet/google";
 import { MemoryGateway } from "./sheet/memory";
@@ -61,6 +63,14 @@ async function seededSample(): Promise<MemoryGateway> {
       }));
     }),
   );
+  await setUpVenue(gateway, "Sample data");
+  const venue = await readVenue(gateway);
+  const reception = venue.status === "ready" && venue.layouts.find((l) => l.name === "Reception");
+  if (reception) {
+    const table = reception.plan.items.find((i) => i.kind === "table");
+    const ids = venue.guests.filter((g) => g.status === "Attending").slice(0, 5).map((g) => g.id);
+    if (table) await saveLayout(gateway, reception.id, reception.version, assign(reception.plan, table, ids).plan, "Sample data");
+  }
   return gateway;
 }
 

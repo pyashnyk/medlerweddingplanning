@@ -69,6 +69,10 @@ export class GoogleSheetGateway implements SheetGateway {
     return res.sheets;
   }
 
+  async list() {
+    return (await this.metadata()).map(({ properties: { title, sheetId } }) => ({ title, sheetId }));
+  }
+
   async read(titles: string[]): Promise<Map<string, Tab>> {
     const present = (await this.metadata()).filter((s) => titles.includes(s.properties.title));
     const out = new Map<string, Tab>();
@@ -129,7 +133,7 @@ export class GoogleSheetGateway implements SheetGateway {
 
     for (const op of ops) {
       if (op.kind === "addTab") {
-        const sheetId = nextId++;
+        const sheetId = op.sheetId ?? nextId++;
         const gridProperties = { rowCount: 1000, columnCount: op.headers.length, frozenRowCount: 1 };
         requests.push({ addSheet: { properties: { sheetId, title: op.tab, gridProperties } } });
         requests.push({
@@ -158,6 +162,34 @@ export class GoogleSheetGateway implements SheetGateway {
         requests.push({
           appendCells: { sheetId, rows: [{ values: op.values.map(toApi) }], fields: fieldsFor(op.values) },
         });
+      } else if (op.kind === "replaceRows") {
+        ensureColumns(sheet, op.columns);
+        const grid = sheet.properties.gridProperties!;
+        const needed = op.rows.length + 1;
+        if (needed > (grid.rowCount ?? 0)) {
+          requests.push({
+            appendDimension: { sheetId, dimension: "ROWS", length: needed - (grid.rowCount ?? 0) },
+          });
+          grid.rowCount = needed;
+        }
+        // Cells in the range without a value are cleared.
+        requests.push({
+          updateCells: {
+            range: {
+              sheetId,
+              startRowIndex: 1,
+              endRowIndex: Math.max(2, grid.rowCount ?? 0),
+              startColumnIndex: 0,
+              endColumnIndex: op.columns,
+            },
+            rows: op.rows.map((row) => ({ values: row.map(toApi) })),
+            fields: "userEnteredValue",
+          },
+        });
+      } else if (op.kind === "renameTab") {
+        requests.push({ updateSheetProperties: { properties: { sheetId, title: op.to }, fields: "title" } });
+        known.delete(op.tab);
+        known.set(op.to, { ...sheet, properties: { ...sheet.properties, title: op.to } });
       } else if (sheet.basicFilter) {
         ensureColumns(sheet, op.endColumn);
         const filter = {

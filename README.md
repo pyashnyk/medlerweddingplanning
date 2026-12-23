@@ -8,7 +8,7 @@ Built with Next.js, TypeScript and Tailwind.
 | Foundation: login, safe saving, sample data | Built |
 | 1. Guests and RSVPs | Built |
 | 2. Budget | Built |
-| 3. Venue layout | Planned |
+| 3. Venue layout | Built |
 | 4. Wedding day plan | Planned |
 
 ## Run it on your computer
@@ -59,6 +59,13 @@ Delete the downloaded key file once its values are in Vercel.
 - The **final bill** is whatever is left after the payments already scheduled. Its date comes from "When is the final payment due?".
 - Payments due within 30 days show as upcoming. "Today" uses `TIME_ZONE`, which is Chicago unless you change it.
 - The site changes "Amount Paid to Date" only when you press the button to do so, and never if the cell holds a formula.
+
+## How venue layouts work
+
+- Each layout has its own tab, listed in **Site Layouts**. Leave those tabs to the site: it won't save over one with formulas, extra columns or rows it can't read.
+- Positions are in feet from the room's top-left corner. Seats are linked by Guest ID.
+- Rooms were traced from the venue's drawing and are approximate until you enter real measurements under **Room sizes**.
+- Archiving a layout hides it from the site. Its tab stays in the sheet.
 
 ## How your sheet is protected
 

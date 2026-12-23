@@ -6,8 +6,9 @@ import { usePathname } from "next/navigation";
 const PAGES = [
   { href: "/guests", label: "Guests" },
   { href: "/budget", label: "Budget" },
+  { href: "/venue", label: "Venue" },
 ];
-const LATER = ["Venue", "Wedding day"];
+const LATER = ["Wedding day"];
 
 export function MainNav() {
   const path = usePathname();
