@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireViewer } from "@/lib/access";
+import { siteName } from "@/lib/site";
 import { isSample } from "@/lib/store";
 import { HeaderVine } from "@/components/ornament/HeaderVine";
 import { MainNav } from "@/components/MainNav";
@@ -13,7 +14,7 @@ export default async function PlannerLayout({ children }: { children: React.Reac
         <HeaderVine />
         <div className="relative mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-6">
           <Link href="/guests" className="font-display text-2xl font-semibold">
-            {process.env.COUPLE_NAMES || "Our wedding"}
+            {siteName()}
           </Link>
           <MainNav />
           {viewer.email && <SignOut />}
