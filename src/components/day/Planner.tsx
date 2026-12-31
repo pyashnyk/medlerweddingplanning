@@ -40,9 +40,8 @@ export function Planner({ day }: { day: Ready }) {
         <div className="min-w-0 max-w-prose">
           <h1 className="font-display text-4xl font-semibold text-emerald">Schedule</h1>
           <p className="mt-1 text-ink-soft">
-            Plan the day from start to finish. Under Timeline, add events, set their times and drag them into order. Keep
-            your songs under Music and the people you may need to reach under Contacts. On the day, open Phone view, or use
-            Print schedule to share the plan with vendors.
+            Set times, choose music and save key contacts for the day. Open Phone view to follow along, or print a copy
+            for vendors.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
