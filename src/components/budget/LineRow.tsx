@@ -42,7 +42,7 @@ export function LineRow({
   };
 
   return (
-    <li className={l.booked ? "" : "bg-sage-wash"}>
+    <li>
       <div className="grid grid-cols-2 items-center gap-x-3 gap-y-2 p-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_5rem]">
         <div className="col-span-2 min-w-0 lg:col-span-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
