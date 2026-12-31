@@ -149,7 +149,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
         </div>
         {lines.some((l) => !l.booked) && (
           <p className="mt-2 max-w-prose text-sm text-ink-soft">
-            Anything not booked yet is in blue at the bottom of each list.
+            Anything not booked yet is at the bottom of each list.
           </p>
         )}
         <div className="mt-3 hidden grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_5rem] gap-3 border-b border-gold px-4 pb-2 text-right text-sm font-semibold lg:grid">
