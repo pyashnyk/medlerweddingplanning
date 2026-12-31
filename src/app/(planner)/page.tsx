@@ -168,7 +168,7 @@ function WeddingDay({ data }: { data: Dashboard["day"] }) {
   const timed = data?.events.filter((e) => e.start !== null).sort((a, b) => a.start! - b.start!) ?? [];
   const songs = data?.music.filter((m) => m.song).length ?? 0;
   return (
-    <Panel title="Wedding day" href="/wedding-day" className="lg:col-span-2" setup={data ? null : "Start a timeline, music list and contacts."}>
+    <Panel title="Schedule" href="/wedding-day" className="lg:col-span-2" setup={data ? null : "Start a timeline, music list and contacts."}>
       {data && (
         <>
           <ol className="divide-y divide-cream-deep">

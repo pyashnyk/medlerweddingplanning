@@ -101,15 +101,15 @@ export function findTasks({ guests, budget, venue, day, priorities }: Dashboard,
   if (day) {
     const flags = findFlags(day.events);
     const clashes = flags.filter((f) => f.level !== "overlap");
-    if (clashes.length) add("now", "Wedding day", "/wedding-day", `Fix ${many(clashes.length, "time clash", "time clashes")}`, clashes[0]!.text);
+    if (clashes.length) add("now", "Schedule", "/wedding-day", `Fix ${many(clashes.length, "time clash", "time clashes")}`, clashes[0]!.text);
     const overlaps = flags.length - clashes.length;
-    if (overlaps) add("soon", "Wedding day", "/wedding-day", `Check ${many(overlaps, "overlapping time")}`);
-    if (day.issues.length) add("now", "Wedding day", "/wedding-day", `Fix ${many(day.issues.length, "wedding day row")} in the sheet`, day.issues[0]);
+    if (overlaps) add("soon", "Schedule", "/wedding-day", `Check ${many(overlaps, "overlapping time")}`);
+    if (day.issues.length) add("now", "Schedule", "/wedding-day", `Fix ${many(day.issues.length, "wedding day row")} in the sheet`, day.issues[0]);
     const untimed = day.events.filter((e) => e.start === null).length;
-    if (untimed) decide("event times", 2, "Wedding day", "/wedding-day", `Set times for ${many(untimed, "event")}`);
+    if (untimed) decide("event times", 2, "Schedule", "/wedding-day", `Set times for ${many(untimed, "event")}`);
     const silent = day.music.filter((m) => !m.song).length;
-    if (silent) decide("songs", 3, "Wedding day", "/wedding-day", `Pick songs for ${many(silent, "moment")}`);
-    if (!day.contacts.length) decide("contacts", 1, "Wedding day", "/wedding-day", "Add contacts for the day", "Then they're one tap away in the phone view");
+    if (silent) decide("songs", 3, "Schedule", "/wedding-day", `Pick songs for ${many(silent, "moment")}`);
+    if (!day.contacts.length) decide("contacts", 1, "Schedule", "/wedding-day", "Add contacts for the day", "Then they're one tap away in the phone view");
   }
 
   const rank: Level[] = ["now", "soon", "decide"];

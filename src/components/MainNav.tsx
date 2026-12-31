@@ -8,7 +8,7 @@ const PAGES = [
   { href: "/guests", label: "Guests" },
   { href: "/budget", label: "Cost" },
   { href: "/venue", label: "Venue" },
-  { href: "/wedding-day", label: "Wedding day" },
+  { href: "/wedding-day", label: "Schedule" },
 ];
 
 export function MainNav() {
