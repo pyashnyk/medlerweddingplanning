@@ -14,6 +14,9 @@ import { Timeline } from "./Timeline";
 type Ready = Extract<DayState, { status: "ready" }>;
 const TABS = ["Timeline", "Music", "Contacts"] as const;
 
+const weekday = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
+
 export function Planner({ day }: { day: Ready }) {
   const router = useRouter();
   const ready = useReady();
@@ -27,17 +30,19 @@ export function Planner({ day }: { day: Ready }) {
     return () => document.removeEventListener("visibilitychange", refresh);
   }, [router]);
 
+  // Saved as one line, with the venue's name before the first comma.
+  const [venue = "", ...rest] = day.info.place.split(",");
+  const address = rest.join(",").trim();
+
   return (
     <fieldset disabled={!ready} className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0 max-w-prose">
           <h1 className="font-display text-4xl font-semibold text-emerald">Schedule</h1>
-          <p>
-            {day.info.date ? formatDay(day.info.date) : "No date yet"}
-            {day.info.place && `, ${day.info.place}`}{" "}
-            <button className="min-h-10 text-sm text-emerald underline underline-offset-4" onClick={() => setEditing(!editing)}>
-              Edit
-            </button>
+          <p className="mt-1 text-ink-soft">
+            Plan the day from start to finish. Under Timeline, add events, set their times and drag them into order. Keep
+            your songs under Music and the people you may need to reach under Contacts. On the day, open Phone view, or use
+            Print schedule to share the plan with vendors.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -48,6 +53,20 @@ export function Planner({ day }: { day: Ready }) {
             Phone view
           </a>
         </div>
+      </div>
+      <div className="mt-6 border-l-4 border-gold pl-4">
+        <p className="font-display text-2xl font-semibold text-emerald">
+          {day.info.date ? `${weekday(day.info.date)}, ${formatDay(day.info.date)}` : "No date yet"}
+        </p>
+        {venue && <p className="mt-1 break-words text-lg font-semibold">{venue}</p>}
+        {address && <p className="break-words text-ink-soft">{address}</p>}
+        <button
+          className="min-h-10 text-sm font-semibold text-emerald underline underline-offset-4"
+          aria-expanded={editing}
+          onClick={() => setEditing(!editing)}
+        >
+          Edit date and venue
+        </button>
       </div>
       {editing && <InfoForm key={day.info.dateExact + day.info.place} day={day} onDone={() => setEditing(false)} />}
 
