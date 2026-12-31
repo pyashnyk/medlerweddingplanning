@@ -31,10 +31,13 @@ export function VenueHome({
 
   return (
     <fieldset disabled={!ready} className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 max-w-prose">
           <h1 className="font-display text-4xl font-semibold text-emerald">Venue layouts</h1>
-          <p className="text-ink-soft">
+          <p className="mt-1 text-ink-soft">
+            Arrange tables and seat guests for each part of the day. Open a layout to edit it, or compare two side by side.
+          </p>
+          <p className="mt-2 font-semibold">
             {attending} attending, {guests.length} invited
           </p>
         </div>

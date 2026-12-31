@@ -54,6 +54,10 @@ Start with a **copy** of your sheet.
 
 Delete the downloaded key file once its values are in Vercel.
 
+## Design decisions
+
+Choices to follow when changing the site are in [docs/design-decisions.md](docs/design-decisions.md).
+
 ## How the budget works
 
 - **Your budget** is the Budget column and **quoted cost** is Quoted Cost. Until there's a quote, the budget amount is used and marked **tentative**.
