@@ -126,7 +126,11 @@ export function BudgetView({ data }: { data: BudgetData }) {
             }}
           />
         )}
-        {data.categorized && <p className="mt-2 text-sm text-ink-soft">Includes every cost category.</p>}
+        <p className="mt-2 max-w-prose text-sm text-ink-soft">
+          Payments are grouped by how soon they&apos;re due. Overdue payments show in red, and payments due in the next{" "}
+          {UPCOMING_DAYS} days show in gold. Everything else is listed under Later or No due date yet.
+          {data.categorized && " This includes every cost category."}
+        </p>
         <DueList dues={data.dues} today={data.today} upcomingDays={UPCOMING_DAYS} onNotice={setNotice} />
       </section>
 
