@@ -60,6 +60,8 @@ export type Line = {
   /** From "Cost Category". Empty when it isn't filled in. */
   category: string;
   vendors: string[];
+  /** From "Booked" on the vendor. Without a vendor, a quote or a payment counts as booked. */
+  booked: boolean;
   estimated: Slot<number>;
   quoted: Slot<number>;
   sheetPaid: Slot<number>;
@@ -176,6 +178,9 @@ export function byCategory(lines: Line[]): { name: string; lines: Line[] }[] {
   return [...groups.values()].sort((a, b) => rank(a) - rank(b));
 }
 
+/** Keeps the sheet's order, with anything not booked yet at the end. */
+export const bookedFirst = (lines: Line[]) => [...lines].sort((a, b) => Number(b.booked) - Number(a.booked));
+
 export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
   const b = tabs.get(BUDGET_TAB)!;
   const v = tabs.get(VENDOR_TAB)!;
@@ -201,6 +206,7 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
       name,
       category: str(b, r, COST_CATEGORY),
       vendors: [],
+      booked: false,
       estimated: moneySlot(cell(b, r, "Budget")),
       quoted: moneySlot(cell(b, r, "Quoted Cost")),
       sheetPaid: moneySlot(cell(b, r, "Amount Paid to Date")),
@@ -227,13 +233,17 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
     lines.push(line);
   }
 
+  const answers = new Map<string, string[]>();
   for (let r = 1; r < v.cells.length; r++) {
     const vendor = str(v, r, "Vendor");
     const link = str(v, r, BUDGET_ID);
     if (!vendor || link === NO_LINE) continue;
     const line = byId.get(link);
-    if (line) line.vendors.push(vendor);
-    else issues.push(`The vendor "${vendor}" isn't linked to a budget item. Run setup to link it.`);
+    if (line) {
+      line.vendors.push(vendor);
+      const answer = str(v, r, "Booked");
+      if (answer) answers.set(link, [...(answers.get(link) ?? []), answer]);
+    } else issues.push(`The vendor "${vendor}" isn't linked to a budget item. Run setup to link it.`);
   }
 
   const seen = new Set<string>();
@@ -278,6 +288,8 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
     line.cost = line.quoted.value ?? line.estimated.value ?? 0;
     line.paid = sum("Paid");
     line.remaining = cents(line.cost - line.paid);
+    const said = answers.get(line.id);
+    line.booked = said ? said.some((a) => /^(y|yes|true)$/i.test(a)) : Boolean(line.quoted.value) || line.paid > 0;
     line.finalBill = Math.max(0, cents(line.remaining - sum("Due")));
     const base = { lineId: line.id, name: line.name, vendors: line.vendors };
     for (const x of line.payments) {

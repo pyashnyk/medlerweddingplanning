@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BUDGET_TAB,
+  bookedFirst,
   byCategory,
   COST_CATEGORY,
   isBudgetSetUp,
@@ -224,6 +225,28 @@ describe("cost categories", () => {
   it("marks a dated bill without a quote as tentative", () => {
     tab(BUDGET_TAB).cells[3]![6] = { value: "5/1/2027" };
     expect(data().dues.filter((d) => d.tentative).map((d) => d.name)).toEqual(["Beverage"]);
+  });
+});
+
+describe("booked vendors", () => {
+  const vendorRow = (item: string) => tab(VENDOR_TAB).cells.find((r) => r[3]?.value === line(item).id)!;
+  it("puts items that aren't booked last, otherwise in sheet order", () => {
+    vendorRow("Venue")[2] = { value: "N" };
+    const names = bookedFirst(data().lines).map((l) => l.name);
+    expect(names.slice(0, 2)).toEqual(["Catering", "Beverage"]);
+    expect(names.slice(-2)).toEqual(["Venue", "Wedding Day Transportation"]);
+  });
+  it("trusts the sheet's answer over the quote", () => {
+    expect(line("Beverage")).toMatchObject({ booked: true, quoted: { value: null } });
+    vendorRow("Catering")[2] = { value: "N" };
+    expect(line("Catering").booked).toBe(false);
+  });
+  it("goes by the quote or payments when there's no vendor", () => {
+    expect(line("Attire")).toMatchObject({ booked: true, vendors: [] });
+    vendorRow("Wedding Day Transportation")[0] = { value: "" };
+    expect(line("Wedding Day Transportation").booked).toBe(false);
+    tab(BUDGET_TAB).cells[10]![2] = { value: "$0.00", num: 0 };
+    expect(line("Wedding Day Transportation").booked).toBe(false);
   });
 });
 

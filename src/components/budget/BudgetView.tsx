@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { byCategory, MAIN_CATEGORY, totalsOf, UPCOMING_DAYS, type BudgetData, type Line } from "@/lib/budget/model";
+import { bookedFirst, byCategory, MAIN_CATEGORY, totalsOf, UPCOMING_DAYS, type BudgetData, type Line } from "@/lib/budget/model";
 import { money } from "@/lib/money";
 import { useReady } from "../useReady";
 import { DueDates } from "./DueDates";
@@ -147,6 +147,11 @@ export function BudgetView({ data }: { data: BudgetData }) {
             <option value="vendor">By vendor</option>
           </select>
         </div>
+        {lines.some((l) => !l.booked) && (
+          <p className="mt-2 max-w-prose text-sm text-ink-soft">
+            Anything not booked yet is in blue at the bottom of each list.
+          </p>
+        )}
         <div className="mt-3 hidden grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_5rem] gap-3 border-b border-gold px-4 pb-2 text-right text-sm font-semibold lg:grid">
           <span className="text-left">{by === "vendor" ? "Item" : "Vendor"}</span>
           <span>Your budget</span>
@@ -164,7 +169,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
               </div>
             )}
             <ul className="divide-y divide-cream-deep bg-white">
-              {g.lines.map((l) => (
+              {bookedFirst(g.lines).map((l) => (
                 <LineRow key={l.id} line={l} today={data.today} underVendor={by === "vendor"} onNotice={setNotice} />
               ))}
             </ul>

@@ -42,13 +42,18 @@ export function LineRow({
   };
 
   return (
-    <li>
+    <li className={l.booked ? "" : "bg-slate-wash shadow-[inset_4px_0_0_var(--color-slate)]"}>
       <div className="grid grid-cols-2 items-center gap-x-3 gap-y-2 p-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_5rem]">
         <div className="col-span-2 min-w-0 lg:col-span-1">
-          <p className="break-words font-semibold">{title}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+            <span className="min-w-0 break-words">{title}</span>
+            {!l.booked && (
+              <span className="rounded-full bg-slate px-2 py-0.5 text-xs font-semibold text-white">Not booked yet</span>
+            )}
+          </p>
           <p className="text-sm text-ink-soft">
             {[
-              sub ?? (underVendor ? l.category : "No vendor yet"),
+              sub ?? (underVendor ? l.category : l.booked && "No vendor yet"),
               l.finalDue.value && `due ${formatDay(l.finalDue.value)}`,
               over > 0 && `${money(over)} over budget`,
             ]
