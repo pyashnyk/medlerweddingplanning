@@ -43,6 +43,12 @@ export function BudgetView({ data }: { data: BudgetData }) {
             <span data-testid="remaining">{money(t.remaining)}</span>
             <span className="text-3xl font-medium text-ink-soft sm:text-4xl"> left to pay</span>
           </p>
+          {data.categorized && (
+            <p className="mt-2 max-w-prose text-sm text-ink-soft">
+              This is the cost of the wedding day itself. It doesn&apos;t include the rehearsal dinner or bride and groom
+              expenses, such as attire, hair and makeup. Those are listed under All costs below.
+            </p>
+          )}
           <div className="mt-5 flex h-3 gap-0.5" aria-hidden>
             {t.paid > 0 && <div className="bg-emerald" style={{ flexGrow: t.paid }} />}
             {t.remaining > 0 && <div className="bg-gold-light" style={{ flexGrow: t.remaining }} />}
