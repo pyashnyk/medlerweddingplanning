@@ -45,8 +45,8 @@ export function BudgetView({ data }: { data: BudgetData }) {
           </p>
           {data.categorized && (
             <p className="mt-2 max-w-prose text-sm text-ink-soft">
-              This is the cost of the wedding day itself. It doesn&apos;t include the rehearsal dinner or bride and groom
-              expenses, such as attire, hair and makeup. Those are listed under All costs below.
+              This is the cost of the wedding day itself. It doesn&apos;t include the rehearsal dinner or bride and
+              groom-specific expenses, such as day-of attire.
             </p>
           )}
           <div className="mt-5 flex h-3 gap-0.5" aria-hidden>
