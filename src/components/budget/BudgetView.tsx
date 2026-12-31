@@ -201,7 +201,7 @@ function Subtotal({ lines }: { lines: Line[] }) {
   return (
     <span className="text-sm tabular-nums">
       {[
-        t.quoted > 0 && `${money(t.quoted)} estimated`,
+        t.quoted > 0 && `${money(t.quoted)} quoted`,
         t.tentative > 0 && `${money(t.tentative)} tentative`,
         `${money(t.remaining)} remaining`,
       ]
