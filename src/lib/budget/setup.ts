@@ -222,9 +222,9 @@ export function applyBudgetSetup(
     for (const link of plan.links) {
       if (!isFree(v, link.row, vc[BUDGET_ID]!)) return stop(`The Budget ID cell for ${link.vendor} isn't empty.`);
       const row = link.kind === "exact" ? link.lineRow : choices.links[link.row];
-      if (row === undefined) return stop(`Choose a budget category for ${link.vendor}.`);
+      if (row === undefined) return stop(`Choose a budget item for ${link.vendor}.`);
       const id = row === null ? NO_LINE : ids.get(row);
-      if (!id) return stop(`Unknown budget category for ${link.vendor}.`);
+      if (!id) return stop(`Unknown budget item for ${link.vendor}.`);
       ops.push({ kind: "set", tab: VENDOR_TAB, row: link.row, col: vc[BUDGET_ID]!, value: id });
     }
     ops.push(

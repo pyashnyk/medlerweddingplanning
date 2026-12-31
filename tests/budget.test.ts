@@ -1,5 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BUDGET_TAB, isBudgetSetUp, PAYMENT_TAB, readBudget, toBills, VENDOR_TAB, type Line } from "@/lib/budget/model";
+import {
+  BUDGET_TAB,
+  byCategory,
+  COST_CATEGORY,
+  isBudgetSetUp,
+  isTotalRow,
+  PAYMENT_TAB,
+  readBudget,
+  toBills,
+  VENDOR_TAB,
+  type Line,
+} from "@/lib/budget/model";
 import { addPayment } from "@/lib/budget/payments";
 import { rawBudgetTabs } from "@/lib/budget/sample";
 import { applyBudgetSetup, BUDGET_SETUP_TABS, importPayments, planBudget } from "@/lib/budget/setup";
@@ -125,7 +136,15 @@ describe("budget setup", () => {
 describe("totals and due dates", () => {
   it("uses the estimate when there's no quote, never $0", () => {
     expect(line("Beverage")).toMatchObject({ cost: 4000, remaining: 4000 });
-    expect(data().totals).toEqual({ estimated: 39500, cost: 39380, paid: 10700, remaining: 28680, unquoted: 2 });
+    expect(data().totals).toEqual({
+      estimated: 35200,
+      cost: 35330,
+      quoted: 30430,
+      tentative: 4900,
+      paid: 7350,
+      remaining: 27980,
+      unquoted: 2,
+    });
   });
   it("doesn't count a scheduled deposit twice in the final bill", () => {
     expect(line("Florals")).toMatchObject({ remaining: 2750, finalBill: 1375 });
@@ -172,6 +191,39 @@ describe("totals and due dates", () => {
     tab(BUDGET_TAB).cells[1]![2] = { value: "about 8k" };
     tab(BUDGET_TAB).cells[1]![6] = { value: "June" };
     expect(data().issues).toHaveLength(2);
+  });
+});
+
+describe("cost categories", () => {
+  const col = () => columnOf(tab(BUDGET_TAB), COST_CATEGORY);
+  it("groups items with Wedding first", () => {
+    const groups = byCategory([...data().lines].reverse());
+    expect(groups.map((g) => g.name)).toEqual(["Wedding", "Bride Only", "Groom Only"]);
+    expect(groups.flatMap((g) => g.lines)).toHaveLength(10);
+  });
+  it("still lists payments due outside Wedding", () => {
+    expect(data().dues.map((d) => d.name)).toContain("Hair/Makeup");
+  });
+  it("flags an item without a category and leaves it out of the totals", () => {
+    tab(BUDGET_TAB).cells[1]![col()] = { value: "" };
+    expect(data().totals.estimated).toBe(26200);
+    expect(data().issues).toEqual([expect.stringContaining("Venue has no Cost Category")]);
+    expect(byCategory(data().lines).at(-1)!.name).toBe("");
+  });
+  it("counts everything when the sheet has no category column", () => {
+    tab(BUDGET_TAB).cells[0]![col()] = { value: "Other" };
+    expect(data()).toMatchObject({ categorized: false, issues: [], totals: { estimated: 39500 } });
+  });
+  it("never treats a labelled total as an item", async () => {
+    tab(BUDGET_TAB).cells.push([{ value: "Total - Wedding Only (no bride/groom)" }, { value: "$35,200", num: 35200 }]);
+    expect(data().issues).toEqual([]);
+    expect((await plan()).done).toBe(true);
+    expect(["Total", "Subtotal:", "Total (all)"].every(isTotalRow)).toBe(true);
+    expect(isTotalRow("Total Party Rentals")).toBe(false);
+  });
+  it("marks a dated bill without a quote as tentative", () => {
+    tab(BUDGET_TAB).cells[3]![6] = { value: "5/1/2027" };
+    expect(data().dues.filter((d) => d.tentative).map((d) => d.name)).toEqual(["Beverage"]);
   });
 });
 

@@ -56,7 +56,8 @@ Delete the downloaded key file once its values are in Vercel.
 
 ## How the budget works
 
-- **Estimated** is your Budget column and **actual** is Quoted Cost. Until there's a quote, the estimate is used.
+- **Your budget** is the Budget column and **quoted cost** is Quoted Cost. Until there's a quote, the budget amount is used and marked **tentative**.
+- Items are grouped by the sheet's **Cost Category** column. The totals at the top and on the home page count only **Wedding** items. Payments due cover every category.
 - **Paid** adds up the payments marked Paid in the site's **Payments** tab.
 - The **final bill** is whatever is left after the payments already scheduled. Its date comes from "When is the final payment due?".
 - Payments due within 30 days show as upcoming. "Today" uses `TIME_ZONE`, which is Chicago unless you change it.

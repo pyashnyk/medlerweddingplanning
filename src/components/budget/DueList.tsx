@@ -127,7 +127,12 @@ function BillRow({ bill, today, onNotice }: { bill: Bill; today: string; onNotic
           </ul>
         )}
       </div>
-      <p className="text-lg font-semibold tabular-nums">{money(bill.amount)}</p>
+      <p className="text-lg font-semibold tabular-nums">
+        {money(bill.amount)}
+        {bill.parts.some((d) => d.tentative) && (
+          <span className="block text-xs font-normal text-ink-soft">tentative, no quote yet</span>
+        )}
+      </p>
       {paying ? (
         <form
           className="col-span-2 flex flex-wrap items-end gap-2 sm:col-span-3"

@@ -79,8 +79,8 @@ export function LineForm({
         submit();
       }}
     >
-      {field("estimated", "Estimated cost")}
-      {field("quoted", "Actual cost")}
+      {field("estimated", "Budget amount")}
+      {field("quoted", "Quoted cost")}
       <label className="text-sm font-semibold">
         Final due date
         <input

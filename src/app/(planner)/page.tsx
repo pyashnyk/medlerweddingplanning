@@ -6,7 +6,7 @@ import { ReadFailed } from "@/components/ReadFailed";
 import { RefreshOnReturn } from "@/components/RefreshOnReturn";
 import { RoomPlan } from "@/components/venue/RoomPlan";
 import { requireViewer } from "@/lib/access";
-import { toBills } from "@/lib/budget/model";
+import { MAIN_CATEGORY, toBills } from "@/lib/budget/model";
 import { readDashboard, type Dashboard } from "@/lib/dashboard/read";
 import { findTasks } from "@/lib/dashboard/tasks";
 import { formatDay, today } from "@/lib/dates";
@@ -112,6 +112,7 @@ function Budget({ data }: { data: Dashboard["budget"] }) {
         <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
           <div>
             <Figure value={money(data.totals.remaining)} label="left to pay" />
+            {data.categorized && <p className="text-sm text-ink-soft">{MAIN_CATEGORY} costs only</p>}
             <SplitBar
               parts={[
                 { label: "Paid", n: data.totals.paid, show: money(data.totals.paid), bar: "bg-emerald" },
@@ -121,6 +122,12 @@ function Budget({ data }: { data: Dashboard["budget"] }) {
             <p className={`mt-3 ${over > 0 ? "text-burgundy" : "text-emerald"}`}>
               {money(Math.abs(over))} {over > 0 ? "over" : "under"} your {money(data.totals.estimated)} budget
             </p>
+            {data.totals.tentative > 0 && (
+              <p className="mt-1 text-sm text-ink-soft">
+                Expected cost is {money(data.totals.quoted)} quoted plus {money(data.totals.tentative)} tentative, for items
+                without a quote yet.
+              </p>
+            )}
           </div>
           <div>
             <h3 className="font-semibold">Next payments</h3>
@@ -139,7 +146,12 @@ function Budget({ data }: { data: Dashboard["budget"] }) {
                           {formatDay(due)}
                         </span>
                       </span>
-                      <span className="font-semibold tabular-nums">{money(b.amount)}</span>
+                      <span className="text-right font-semibold tabular-nums">
+                        {money(b.amount)}
+                        {b.parts.some((p) => p.tentative) && (
+                          <span className="block text-xs font-normal text-ink-soft">tentative</span>
+                        )}
+                      </span>
                     </li>
                   );
                 })}

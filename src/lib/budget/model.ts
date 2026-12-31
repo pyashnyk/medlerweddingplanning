@@ -8,6 +8,10 @@ export const PAYMENT_TAB = "Payments";
 export const BUDGET_ID = "Budget ID";
 /** Marks a vendor you've said has no budget line, so setup doesn't ask again. */
 export const NO_LINE = "None";
+/** Optional column that sorts items into Wedding, Bride Only and so on. */
+export const COST_CATEGORY = "Cost Category";
+/** The only cost category counted in the headline totals. */
+export const MAIN_CATEGORY = "Wedding";
 export const FINAL_DUE = "When is the final payment due?";
 export const PAYMENT_HEADERS = [
   "Payment ID",
@@ -53,6 +57,8 @@ export type Payment = {
 export type Line = {
   id: string;
   name: string;
+  /** From "Cost Category". Empty when it isn't filled in. */
+  category: string;
   vendors: string[];
   estimated: Slot<number>;
   quoted: Slot<number>;
@@ -77,14 +83,32 @@ export type Due = {
   amount: number;
   due: string | null;
   when: "overdue" | "upcoming" | "later" | "undated";
+  /** True when the amount rests on your budget because there's no quote. */
+  tentative: boolean;
   /** Missing for a final bill, which is worked out rather than stored. */
   payment?: Payment;
+};
+
+export type Totals = {
+  estimated: number;
+  /** Always `quoted` plus `tentative`. */
+  cost: number;
+  /** Cost of items with a quote. */
+  quoted: number;
+  /** Your budget for items without a quote yet. */
+  tentative: number;
+  paid: number;
+  remaining: number;
+  /** How many items have no quote. */
+  unquoted: number;
 };
 
 export type BudgetData = {
   lines: Line[];
   dues: Due[];
-  totals: { estimated: number; cost: number; paid: number; remaining: number; unquoted: number };
+  /** Wedding items only, or everything when the sheet has no cost categories. */
+  totals: Totals;
+  categorized: boolean;
   issues: string[];
   today: string;
 };
@@ -99,7 +123,8 @@ export const amountOf = (c: Cell): number | null => c.num ?? parseMoney(c.value)
 const moneySlot = (c: Cell): Slot<number> => ({ value: amountOf(c), exact: exact(c), formula: Boolean(c.formula) });
 const daySlot = (c: Cell): Slot<string> => ({ value: readDay(c), exact: exact(c), formula: Boolean(c.formula) });
 
-export const isTotalRow = (name: string) => /^(grand |sub)?totals?:?$/i.test(name.trim());
+/** Matches "Total" and labelled totals such as "Total - Wedding Only". */
+export const isTotalRow = (name: string) => /^(grand |sub)?totals?\s*($|[:(\-\u2013\u2014])/i.test(name.trim());
 
 /** Rows of the Budget tab that are real budget lines. */
 export const lineRows = (tab: Tab): number[] =>
@@ -123,11 +148,40 @@ export function isBudgetSetUp(tabs: Map<string, Tab>): boolean {
   );
 }
 
+const isMain = (l: Line) => l.category.toLowerCase() === MAIN_CATEGORY.toLowerCase();
+
+export function totalsOf(lines: Line[]): Totals {
+  const total = (f: (l: Line) => number) => cents(lines.reduce((t, l) => t + f(l), 0));
+  return {
+    estimated: total((l) => l.estimated.value ?? 0),
+    cost: total((l) => l.cost),
+    quoted: total((l) => l.quoted.value ?? 0),
+    tentative: total((l) => (l.quoted.value === null ? l.cost : 0)),
+    paid: total((l) => l.paid),
+    remaining: total((l) => Math.max(0, l.remaining)),
+    unquoted: lines.filter((l) => l.quoted.value === null).length,
+  };
+}
+
+/** Wedding first, then the sheet's own order, with uncategorized items last. */
+export function byCategory(lines: Line[]): { name: string; lines: Line[] }[] {
+  const groups = new Map<string, { name: string; lines: Line[] }>();
+  for (const l of lines) {
+    const key = l.category.toLowerCase();
+    const group = groups.get(key) ?? { name: l.category, lines: [] };
+    group.lines.push(l);
+    groups.set(key, group);
+  }
+  const rank = (g: { name: string; lines: Line[] }) => (!g.name ? 2 : isMain(g.lines[0]!) ? 0 : 1);
+  return [...groups.values()].sort((a, b) => rank(a) - rank(b));
+}
+
 export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
   const b = tabs.get(BUDGET_TAB)!;
   const v = tabs.get(VENDOR_TAB)!;
   const p = tabs.get(PAYMENT_TAB)!;
   const issues: string[] = [];
+  const categorized = columnOf(b, COST_CATEGORY) >= 0;
 
   const lines: Line[] = [];
   const byId = new Map<string, Line>();
@@ -145,6 +199,7 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
     const line: Line = {
       id,
       name,
+      category: str(b, r, COST_CATEGORY),
       vendors: [],
       estimated: moneySlot(cell(b, r, "Budget")),
       quoted: moneySlot(cell(b, r, "Quoted Cost")),
@@ -156,6 +211,9 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
       finalBill: 0,
       payments: [],
     };
+    if (categorized && !line.category) {
+      issues.push(`${name} has no ${COST_CATEGORY}, so it isn't in the totals at the top.`);
+    }
     for (const [label, slot] of [
       ["Budget", line.estimated],
       ["Quoted Cost", line.quoted],
@@ -175,7 +233,7 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
     if (!vendor || link === NO_LINE) continue;
     const line = byId.get(link);
     if (line) line.vendors.push(vendor);
-    else issues.push(`The vendor "${vendor}" isn't linked to a budget category. Run setup to link it.`);
+    else issues.push(`The vendor "${vendor}" isn't linked to a budget item. Run setup to link it.`);
   }
 
   const seen = new Set<string>();
@@ -189,7 +247,7 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
     const line = byId.get(str(p, r, "Budget ID"));
     const where = `Payments row ${r + 1} (${item || "no item"})`;
     if (!id || seen.has(id)) issues.push(`${where} has ${id ? "a repeated" : "no"} Payment ID, so it isn't counted.`);
-    else if (!line) issues.push(`${where} isn't linked to a budget category, so it isn't counted.`);
+    else if (!line) issues.push(`${where} isn't linked to a budget item, so it isn't counted.`);
     else if (amount.value === null) issues.push(`${where} has no valid amount, so it isn't counted.`);
     else if (!status) issues.push(`${where} needs a Status of Due or Paid, so it isn't counted.`);
     else {
@@ -224,27 +282,21 @@ export function readBudget(tabs: Map<string, Tab>, today: string): BudgetData {
     const base = { lineId: line.id, name: line.name, vendors: line.vendors };
     for (const x of line.payments) {
       if (x.status !== "Due") continue;
-      dues.push({ ...base, key: x.id, type: x.type, amount: x.amount.value!, due: x.due.value, when: when(x.due.value), payment: x });
+      dues.push({ ...base, key: x.id, type: x.type, amount: x.amount.value!, due: x.due.value, when: when(x.due.value), tentative: false, payment: x });
     }
     // Without a quote or a date there's no bill yet, only an estimate.
     if (line.finalBill > 0 && (line.quoted.value !== null || line.finalDue.value)) {
       const due = line.finalDue.value;
-      dues.push({ ...base, key: `final-${line.id}`, type: "Final bill", amount: line.finalBill, due, when: when(due) });
+      dues.push({ ...base, key: `final-${line.id}`, type: "Final bill", amount: line.finalBill, due, when: when(due), tentative: line.quoted.value === null });
     }
   }
   dues.sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.name.localeCompare(b.name));
 
-  const total = (f: (l: Line) => number) => cents(lines.reduce((t, l) => t + f(l), 0));
   return {
     lines,
     dues,
-    totals: {
-      estimated: total((l) => l.estimated.value ?? 0),
-      cost: total((l) => l.cost),
-      paid: total((l) => l.paid),
-      remaining: total((l) => Math.max(0, l.remaining)),
-      unquoted: lines.filter((l) => l.quoted.value === null).length,
-    },
+    totals: totalsOf(categorized ? lines.filter(isMain) : lines),
+    categorized,
     issues,
     today,
   };

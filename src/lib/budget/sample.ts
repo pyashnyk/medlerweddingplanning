@@ -1,7 +1,7 @@
 import { addDays, isoToSerial } from "../dates";
 import { toCell } from "../sheet/memory";
 import type { Cell, Tab } from "../sheet/types";
-import { BUDGET_TAB, VENDOR_TAB } from "./model";
+import { BUDGET_TAB, COST_CATEGORY, MAIN_CATEGORY, VENDOR_TAB } from "./model";
 
 type Row = [item: string, budget: number, quote: number | null, deposit: number | null, paid: number | null, due: number | null];
 /** Made-up amounts. The last number is the final due date, in days from today. */
@@ -17,6 +17,8 @@ const LINES: Row[] = [
   ["Photographer", 4200, 4000, 1000, 1000, 90],
   ["Wedding Day Transportation", 900, null, null, null, null],
 ];
+/** Everything else is a Wedding cost. */
+const CATEGORIES: Record<string, string> = { Attire: "Groom Only", "Hair/Makeup": "Bride Only" };
 /** Deposits worked out by a formula, as in a real sheet. */
 const FORMULAS: Record<string, string> = { Catering: "=D3", "Entertainment/Production": "=D5" };
 const VENDORS = [
@@ -42,6 +44,7 @@ export function rawBudgetTabs(today: string): Tab[] {
     "Amount Paid to Date",
     "Remaining Balance",
     "When is the final payment due? ",
+    COST_CATEGORY,
   ];
   const sum = (i: 1 | 2 | 3 | 4): Cell => ({
     ...amount(LINES.reduce((t, l) => t + (l[i] ?? 0), 0)),
@@ -63,6 +66,7 @@ export function rawBudgetTabs(today: string): Tab[] {
           { ...amount(paid), ...(FORMULAS[item] ? { formula: FORMULAS[item] } : {}) },
           { ...amount((quote ?? 0) - (paid ?? 0)), formula: `=C${i + 2}-E${i + 2}` },
           due === null ? { value: "" } : toCell({ num: isoToSerial(addDays(today, due)), format: "date" }),
+          { value: CATEGORIES[item] ?? MAIN_CATEGORY },
         ]),
         [{ value: "Total" }, sum(1), sum(2), sum(3), sum(4)],
       ],

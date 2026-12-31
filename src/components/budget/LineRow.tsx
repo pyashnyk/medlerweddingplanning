@@ -27,8 +27,8 @@ export function LineRow({
   const [editing, setEditing] = useState<"line" | "new" | string | null>(null);
   const over = l.quoted.value !== null && l.estimated.value !== null ? l.quoted.value - l.estimated.value : 0;
   const cells = [
-    ["Estimated", l.estimated.value === null ? "None" : money(l.estimated.value), ""],
-    ["Actual", l.quoted.value === null ? "No quote" : money(l.quoted.value), over > 0 ? "text-burgundy" : ""],
+    ["Your budget", l.estimated.value === null ? "None" : money(l.estimated.value), ""],
+    ["Quoted cost", l.quoted.value === null ? "No quote yet" : money(l.quoted.value), over > 0 ? "text-burgundy" : ""],
     ["Paid", money(l.paid), ""],
     [
       "Remaining",
@@ -48,9 +48,9 @@ export function LineRow({
           <p className="break-words font-semibold">{title}</p>
           <p className="text-sm text-ink-soft">
             {[
-              sub ?? (underVendor ? null : "No vendor yet"),
+              sub ?? (underVendor ? l.category : "No vendor yet"),
               l.finalDue.value && `due ${formatDay(l.finalDue.value)}`,
-              over > 0 && `${money(over)} over estimate`,
+              over > 0 && `${money(over)} over budget`,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -61,7 +61,7 @@ export function LineRow({
             <span className="block text-xs font-normal text-ink-soft lg:sr-only">{label}</span>
             {value}
             {label === "Remaining" && l.quoted.value === null && l.remaining > 0 && (
-              <span className="block text-xs font-normal text-ink-soft">estimate</span>
+              <span className="block text-xs font-normal text-ink-soft">tentative</span>
             )}
           </p>
         ))}

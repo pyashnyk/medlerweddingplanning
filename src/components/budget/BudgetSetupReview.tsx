@@ -65,7 +65,7 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
         {plan.newColumns.map((c) => (
           <li key={c}>New column in {c}</li>
         ))}
-        {plan.newLines.length > 0 && <li>Permanent IDs for {plan.newLines.length} budget categories</li>}
+        {plan.newLines.length > 0 && <li>Permanent IDs for {plan.newLines.length} budget items</li>}
         {plan.links.length > 0 && <li>Links for {plan.links.length} vendors</li>}
       </ul>
 
@@ -147,7 +147,7 @@ export function BudgetSetupReview({ plan }: { plan: BudgetPlan }) {
                 </div>
                 <select
                   className="field"
-                  aria-label={`Budget category for ${l.vendor}`}
+                  aria-label={`Budget item for ${l.vendor}`}
                   value={links[l.row]}
                   onChange={(e) => setLinks({ ...links, [l.row]: e.target.value })}
                 >

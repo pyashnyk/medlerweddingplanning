@@ -23,7 +23,7 @@ export default async function BudgetPage() {
       <div className="max-w-xl">
         <h1 className="font-display text-4xl font-semibold text-emerald">Your budget needs a quick setup</h1>
         <p className="mt-3">
-          The site adds a Payments tab and links each vendor to a budget category. You&apos;ll see every change before
+          The site adds a Payments tab and links each vendor to a budget item. You&apos;ll see every change before
           it&apos;s made.
         </p>
         <Link href="/budget/setup" className="btn btn-primary mt-6">
