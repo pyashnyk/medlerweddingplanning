@@ -51,7 +51,7 @@ export function findTasks({ guests, budget, venue, day, priorities }: Dashboard,
       const due = b.parts.filter((p) => p.when === b.when);
       add(
         b.when === "overdue" ? "now" : "soon",
-        "Budget",
+        "Cost",
         "/budget",
         `${b.when === "overdue" ? "Overdue" : "Pay"}: ${vendorOf(b)}, ${money(due.reduce((t, p) => t + p.amount, 0))}`,
         `Due ${formatDay(due[0]!.due!)}`,
@@ -62,16 +62,16 @@ export function findTasks({ guests, budget, venue, day, priorities }: Dashboard,
       decide(
         "due dates",
         12,
-        "Budget",
+        "Cost",
         "/budget",
         `Add due dates for ${many(undated.length, "bill")}`,
         `${money(undated.reduce((t, b) => t + b.amount, 0))} has no date, so there can't be reminders`,
       );
     }
     for (const l of budget.lines) {
-      if (l.quoted.value === null) decide(`quote ${l.id}`, quoteLead(l.name), "Budget", "/budget", `Get a quote: ${l.name}`);
+      if (l.quoted.value === null) decide(`quote ${l.id}`, quoteLead(l.name), "Cost", "/budget", `Get a quote: ${l.name}`);
     }
-    if (budget.issues.length) add("now", "Budget", "/budget", `Fix ${many(budget.issues.length, "budget row")} in the sheet`, budget.issues[0]);
+    if (budget.issues.length) add("now", "Cost", "/budget", `Fix ${many(budget.issues.length, "budget row")} in the sheet`, budget.issues[0]);
   }
 
   if (guests) {

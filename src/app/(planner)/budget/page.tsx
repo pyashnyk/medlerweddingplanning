@@ -8,7 +8,7 @@ import { explainReadError } from "@/lib/read-error";
 import type { Tab } from "@/lib/sheet/types";
 import { getGateway } from "@/lib/store";
 
-export const metadata = { title: "Budget" };
+export const metadata = { title: "Cost" };
 
 export default async function BudgetPage() {
   await requireViewer();

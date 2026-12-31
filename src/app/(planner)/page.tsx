@@ -107,7 +107,7 @@ function Budget({ data }: { data: Dashboard["budget"] }) {
   const over = data ? data.totals.cost - data.totals.estimated : 0;
   const next = data ? toBills(data.dues).filter((b) => b.when !== "undated").slice(0, 4) : [];
   return (
-    <Panel title="Budget" href="/budget" className="lg:col-span-3" setup={data ? null : "Link your vendors and record payments."}>
+    <Panel title="Cost" href="/budget" className="lg:col-span-3" setup={data ? null : "Link your vendors and record payments."}>
       {data && (
         <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
           <div>

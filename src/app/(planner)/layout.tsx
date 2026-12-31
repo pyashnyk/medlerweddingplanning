@@ -14,7 +14,7 @@ export default async function PlannerLayout({ children }: { children: React.Reac
         <HeaderVine />
         <div className="relative mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-6">
           <Link href="/" className="font-display text-2xl font-semibold">
-            {siteName()}
+            {siteName()} Planner
           </Link>
           <MainNav />
           {viewer.email && <SignOut />}

@@ -35,7 +35,7 @@ export function BudgetView({ data }: { data: BudgetData }) {
 
   return (
     <fieldset disabled={!ready} className="min-w-0">
-      <h1 className="sr-only">Budget</h1>
+      <h1 className="sr-only">Cost</h1>
       <section aria-label="Totals" className="grid gap-8 md:grid-cols-[3fr_2fr] md:gap-12">
         <div>
           {data.categorized && <p className="mb-1 font-semibold">{MAIN_CATEGORY} costs only</p>}
