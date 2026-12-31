@@ -38,7 +38,7 @@ export function Planner({ day }: { day: Ready }) {
     <fieldset disabled={!ready} className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-prose">
-          <h1 className="font-display text-4xl font-semibold text-emerald">Schedule</h1>
+          <h1 className="font-display text-4xl font-semibold text-emerald">Schedule and Logistics</h1>
           <p className="mt-1 text-ink-soft">
             Set times, choose music and save key contacts for the day. Open Phone view to follow along, or print a copy
             for vendors.

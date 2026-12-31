@@ -6,7 +6,7 @@ import { requireViewer } from "@/lib/access";
 import { loadDay } from "@/lib/day/load";
 import { DAY_TABS } from "@/lib/day/model";
 
-export const metadata = { title: "Schedule" };
+export const metadata = { title: "Schedule and Logistics" };
 
 export default async function WeddingDayPage() {
   await requireViewer();
