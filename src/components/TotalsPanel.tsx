@@ -16,6 +16,9 @@ export function TotalsPanel({ sum }: { sum: Totals }) {
             attending of <span data-testid="invited">{sum.invited}</span> invited
           </span>
         </p>
+        <p className="mt-2 max-w-prose text-sm text-ink-soft">
+          Track who&apos;s coming, and record each guest&apos;s meal and dietary needs.
+        </p>
         <div className="mt-5 flex h-3 gap-0.5" aria-hidden>
           {parts.map((p) => p.n > 0 && <div key={p.label} className={p.bar} style={{ flexGrow: p.n }} />)}
         </div>

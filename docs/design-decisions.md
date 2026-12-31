@@ -17,8 +17,7 @@ Current text:
 
 | Where | File |
 |---|---|
+| Guests: total at the top | `src/components/TotalsPanel.tsx` |
 | Cost: total at the top, Payments due, All costs | `src/components/budget/BudgetView.tsx` |
 | Schedule: page intro | `src/components/day/Planner.tsx` |
 | Venue: page intro, Room sizes | `src/components/venue/VenueHome.tsx` |
-
-The Guests page doesn't have any yet.
